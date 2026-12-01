@@ -13,18 +13,23 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import appeng.api.config.Actionable;
 import appeng.api.implementations.blockentities.PatternContainerGroup;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
 import appeng.api.storage.MEStorage;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.helpers.patternprovider.PatternProviderTarget;
+import appeng.menu.locator.MenuLocators;
 
 import com.java.beipuo.applied_oritech.AOConfig;
 import com.java.beipuo.applied_oritech.AOContent;
@@ -52,20 +57,22 @@ public class MEPatternCoreBlockEntity extends MECoreBlockEntity
         this(AOContent.ME_PATTERN_CORE_ENTITY.get(), pos, state, 9);
     }
 
-    protected MEPatternCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
+    protected MEPatternCoreBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
         this.logic = new PatternProviderLogic(getMainNode(), this, slots);
         this.actionSource = IActionSource.ofMachine(this);
         this.behavior = new PatternPushBehavior(this, actionSource);
-        this.machineInput = new OritechPatternInputStorage(() -> this, getBlockState().getBlock().getName());
+        this.machineInput =
+                new OritechPatternInputStorage(() -> this, getBlockState().getBlock().getName());
         getMainNode().setIdlePowerUsage(AOConfig.upgradeIdlePower());
     }
 
     // ---- PatternProviderLogicHost ----------------------------------------------------------
 
     @Override
-    public void openMEMenu(net.minecraft.world.entity.player.Player player) {
-        openMenu(player, appeng.menu.locator.MenuLocators.forBlockEntity(this));
+    public void openMEMenu(Player player) {
+        openMenu(player, MenuLocators.forBlockEntity(this));
     }
 
     @Override
@@ -99,12 +106,12 @@ public class MEPatternCoreBlockEntity extends MECoreBlockEntity
         if (getMachineLink() == null) return null;
         return new PatternProviderTarget() {
             @Override
-            public long insert(appeng.api.stacks.AEKey what, long amount, appeng.api.config.Actionable type) {
+            public long insert(AEKey what, long amount, Actionable type) {
                 return machineInput.insert(what, amount, type, actionSource);
             }
 
             @Override
-            public boolean containsPatternInput(Set<appeng.api.stacks.AEKey> patternInputs) {
+            public boolean containsPatternInput(Set<AEKey> patternInputs) {
                 for (var stack : machineInput.getAvailableStacks()) {
                     if (patternInputs.contains(stack.getKey().dropSecondary())) return true;
                 }
@@ -150,7 +157,7 @@ public class MEPatternCoreBlockEntity extends MECoreBlockEntity
     }
 
     @Override
-    protected appeng.api.networking.ticking.TickRateModulation onGridTick() {
+    protected TickRateModulation onGridTick() {
         super.onGridTick();
         return behavior.tick();
     }
@@ -188,8 +195,10 @@ public class MEPatternCoreBlockEntity extends MECoreBlockEntity
     @Override
     public PatternContainerGroup getTerminalGroup() {
         var controller = controllerState();
-        var icon = behavior.getCustomName() == null && controller != null
-                ? AEItemKey.of(controller.getBlock()) : getTerminalIcon();
+        var icon =
+                behavior.getCustomName() == null && controller != null
+                        ? AEItemKey.of(controller.getBlock())
+                        : getTerminalIcon();
         if (icon == null) icon = getTerminalIcon();
         return new PatternContainerGroup(icon, getName(), List.of());
     }

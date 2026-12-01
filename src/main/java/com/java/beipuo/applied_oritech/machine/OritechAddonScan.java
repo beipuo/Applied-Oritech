@@ -5,9 +5,11 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import org.jetbrains.annotations.Nullable;
+
 import rearth.oritech.block.blocks.addons.MachineAddonBlock;
 import rearth.oritech.block.entity.addons.AddonBlockEntity;
 import rearth.oritech.block.entity.addons.CombiAddonEntity;
@@ -18,18 +20,20 @@ import rearth.oritech.util.MachineAddonController;
 import com.java.beipuo.applied_oritech.blockentity.AOGridAddonBlockEntity;
 
 public final class OritechAddonScan {
-    private OritechAddonScan() {
-    }
+    private OritechAddonScan() {}
 
     @Nullable
-    public static List<MachineAddonController.AddonBlock> withHeart(MachineAddonController machine,
-            @Nullable BlockPos brokenAddon) {
+    public static List<MachineAddonController.AddonBlock> withHeart(
+            MachineAddonController machine, @Nullable BlockPos brokenAddon) {
         var level = machine.getWorldForAddon();
         if (level == null) return null;
         var controllerPos = machine.getPosForAddon();
         var queued = new LinkedHashSet<BlockPos>();
         for (var offset : machine.getAddonSlots()) {
-            queued.add((BlockPos) Geometry.offsetToWorldPosition(machine.getFacingForAddon(), offset, controllerPos));
+            queued.add(
+                    (BlockPos)
+                            Geometry.offsetToWorldPosition(
+                                    machine.getFacingForAddon(), offset, controllerPos));
         }
         var visited = new HashSet<BlockPos>();
         var open = new ArrayList<BlockPos>();
@@ -53,11 +57,14 @@ public final class OritechAddonScan {
                 }
                 if (state.getValue(MachineAddonBlock.ADDON_USED)
                         && !entity.getControllerPos().equals(controllerPos)
-                        && level.getBlockEntity(entity.getControllerPos()) instanceof MachineAddonController) {
+                        && level.getBlockEntity(entity.getControllerPos())
+                                instanceof MachineAddonController) {
                     open.add(pos);
                     continue;
                 }
-                if (block.getAddonSettings().extender() && !layered && extenders++ >= iterations - 1) continue;
+                if (block.getAddonSettings().extender()
+                        && !layered
+                        && extenders++ >= iterations - 1) continue;
                 found.add(new MachineAddonController.AddonBlock(block, state, pos, entity));
                 if (block.getAddonSettings().extender()) {
                     for (var direction : Direction.values()) {
@@ -69,12 +76,19 @@ public final class OritechAddonScan {
             queued = next;
         }
         if (found.stream().noneMatch(addon -> addon.addonEntity() instanceof AOGridAddonBlockEntity)
-                || found.stream().noneMatch(addon -> addon.addonEntity() instanceof CombiAddonEntity)) return null;
-        var heart = found.stream().filter(addon -> addon.addonEntity() instanceof CombiAddonEntity)
-                .findFirst().orElseThrow();
-        found.removeIf(addon -> addon != heart
-                && !(addon.addonEntity() instanceof AOGridAddonBlockEntity)
-                && !addon.addonBlock().getAddonSettings().extender());
+                || found.stream()
+                        .noneMatch(addon -> addon.addonEntity() instanceof CombiAddonEntity))
+            return null;
+        var heart =
+                found.stream()
+                        .filter(addon -> addon.addonEntity() instanceof CombiAddonEntity)
+                        .findFirst()
+                        .orElseThrow();
+        found.removeIf(
+                addon ->
+                        addon != heart
+                                && !(addon.addonEntity() instanceof AOGridAddonBlockEntity)
+                                && !addon.addonBlock().getAddonSettings().extender());
         machine.getOpenAddonSlots().clear();
         machine.getOpenAddonSlots().addAll(open);
         return found;

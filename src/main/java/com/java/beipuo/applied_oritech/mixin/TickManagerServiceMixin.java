@@ -21,7 +21,9 @@ import com.java.beipuo.applied_oritech.blockentity.grid.CompositeGridTickable;
 @Mixin(value = TickManagerService.class, remap = false)
 public abstract class TickManagerServiceMixin {
     @Inject(method = "sleepDevice", at = @At("HEAD"), cancellable = true)
-    private void appliedOritech$keepCompositeAwake(IGridNode node, CallbackInfoReturnable<Boolean> cir) {
-        if (node.getService(IGridTickable.class) instanceof CompositeGridTickable) cir.setReturnValue(false);
+    private void appliedOritech$keepCompositeAwake(
+            IGridNode node, CallbackInfoReturnable<Boolean> cir) {
+        if (node.getService(IGridTickable.class) instanceof CompositeGridTickable)
+            cir.setReturnValue(false);
     }
 }

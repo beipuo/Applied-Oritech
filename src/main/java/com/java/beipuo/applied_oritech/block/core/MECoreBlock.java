@@ -4,26 +4,30 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.BlockHitResult;
-import appeng.items.tools.NetworkToolItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.phys.BlockHitResult;
 
-import com.java.beipuo.applied_oritech.blockentity.core.MECoreBlockEntity;
+import appeng.items.tools.NetworkToolItem;
 
 import rearth.oritech.block.blocks.processing.MachineCoreBlock;
+
+import com.java.beipuo.applied_oritech.blockentity.core.MECoreBlockEntity;
 
 /**
  * An Oritech machine core with the quality of {@code machine_core_3} that also hosts an ME block entity.
@@ -34,7 +38,8 @@ import rearth.oritech.block.blocks.processing.MachineCoreBlock;
 public class MECoreBlock extends MachineCoreBlock {
     private final Supplier<? extends BlockEntityType<?>> blockEntityType;
 
-    public MECoreBlock(Properties properties, Supplier<? extends BlockEntityType<?>> blockEntityType) {
+    public MECoreBlock(
+            Properties properties, Supplier<? extends BlockEntityType<?>> blockEntityType) {
         super(properties, 5.0F);
         this.blockEntityType = blockEntityType;
         registerDefaultState(defaultBlockState().setValue(ONLINE, false));
@@ -60,7 +65,12 @@ public class MECoreBlock extends MachineCoreBlock {
     }
 
     @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+    protected void onPlace(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            BlockState oldState,
+            boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (level.isClientSide()) return;
         boolean changed = !oldState.is(this) || state.getValue(USED) != oldState.getValue(USED);
@@ -70,8 +80,14 @@ public class MECoreBlock extends MachineCoreBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof MECoreBlockEntity be) {
+    protected void onRemove(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            BlockState newState,
+            boolean movedByPiston) {
+        if (!state.is(newState.getBlock())
+                && level.getBlockEntity(pos) instanceof MECoreBlockEntity be) {
             be.dropLogicContents(pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -96,9 +112,10 @@ public class MECoreBlock extends MachineCoreBlock {
     }
 
     @Override
-    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-            BlockHitResult hit) {
-        if (route(state) != UseRoute.OPEN_ME) return super.useWithoutItem(state, level, pos, player, hit);
+    public InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (route(state) != UseRoute.OPEN_ME)
+            return super.useWithoutItem(state, level, pos, player, hit);
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MECoreBlockEntity be) {
             be.openMEMenu(player);
         }
@@ -106,12 +123,18 @@ public class MECoreBlock extends MachineCoreBlock {
     }
 
     @Override
-    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-            Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(
+            ItemStack stack,
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            InteractionHand hand,
+            BlockHitResult hit) {
         // While formed, let the AE2 network tool act on any face; other items go to super (Oritech
         // forwarding, e.g. fluid containers). Renaming is handled by a RightClickBlock event.
         if (state.getValue(USED) && stack.getItem() instanceof NetworkToolItem) {
-            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
@@ -121,8 +144,8 @@ public class MECoreBlock extends MachineCoreBlock {
      * Always a model. Oritech returns INVISIBLE while USED; we override so the badge layer stays visible.
      */
     @Override
-    public net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
-        return net.minecraft.world.level.block.RenderShape.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Nullable

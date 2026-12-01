@@ -2,24 +2,30 @@ package com.java.beipuo.applied_oritech.blockentity;
 
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 import java.util.LinkedHashSet;
+import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridMultiblock;
 import appeng.api.networking.IGridNode;
+import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.ticking.TickRateModulation;
 
+import rearth.oritech.block.blocks.addons.MachineAddonBlock;
 import rearth.oritech.util.MachineAddonController;
 
 import com.java.beipuo.applied_oritech.AOConfig;
 import com.java.beipuo.applied_oritech.AOContent;
+import com.java.beipuo.applied_oritech.block.MEDockBlock;
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicking;
 
 /**
  * The ME Dock: the single point where an Oritech machine meets an ME network.
@@ -99,8 +105,8 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
      * group silently charges the network its own channel.
      */
     @Nullable
-    public static MEDockBlockEntity chooseDockFor(@Nullable Level level,
-            @Nullable MachineAddonController machine, BlockPos upgradePos) {
+    public static MEDockBlockEntity chooseDockFor(
+            @Nullable Level level, @Nullable MachineAddonController machine, BlockPos upgradePos) {
         if (level == null || machine == null) return null;
 
         MEDockBlockEntity best = null;
@@ -131,13 +137,13 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
     // grid tick runs even while the dock is unpowered or disconnected.
 
     @Override
-    protected appeng.api.networking.ticking.TickRateModulation onGridTick() {
+    protected TickRateModulation onGridTick() {
         updateOnlineState();
-        return appeng.api.networking.ticking.TickRateModulation.IDLE;
+        return TickRateModulation.IDLE;
     }
 
     @Override
-    public void onMainNodeStateChanged(appeng.api.networking.IGridNodeListener.State reason) {
+    public void onMainNodeStateChanged(IGridNodeListener.State reason) {
         scheduleOnlineUpdate();
     }
 
@@ -155,8 +161,11 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
     public void setBlockState(BlockState state) {
         var old = getBlockState();
         super.setBlockState(state);
-        var used = rearth.oritech.block.blocks.addons.MachineAddonBlock.ADDON_USED;
-        if (level != null && !level.isClientSide() && old.hasProperty(used) && state.hasProperty(used)
+        var used = MachineAddonBlock.ADDON_USED;
+        if (level != null
+                && !level.isClientSide()
+                && old.hasProperty(used)
+                && state.hasProperty(used)
                 && old.getValue(used) != state.getValue(used)) {
             scheduleOnlineUpdate();
             alertGridTicker();
@@ -165,7 +174,7 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
 
     /** Deferred: callers may be inside a block-state write or a grid callback. */
     private void scheduleOnlineUpdate() {
-        com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicking.defer(this, this::updateOnlineState);
+        AOGridTicking.defer(this, this::updateOnlineState);
     }
 
     private void updateOnlineState() {
@@ -173,9 +182,9 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
         var node = getMainNode().getNode();
         var online = getMachine() != null && node != null && node.isOnline();
         var state = getBlockState();
-        var property = com.java.beipuo.applied_oritech.block.MEDockBlock.ONLINE;
+        var property = MEDockBlock.ONLINE;
         if (state.getValue(property) != online) {
-            level.setBlock(worldPosition, state.setValue(property, online), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            level.setBlock(worldPosition, state.setValue(property, online), Block.UPDATE_CLIENTS);
         }
     }
 

@@ -3,19 +3,24 @@ package com.java.beipuo.applied_oritech.blockentity;
 import java.util.EnumSet;
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import appeng.api.implementations.blockentities.PatternContainerGroup;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.stacks.AEItemKey;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 
@@ -39,7 +44,7 @@ import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
  * result slots into the network itself (see {@link PatternPushBehavior}), behind a per-block toggle.
  */
 public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
-        implements PatternBehaviorHost, net.minecraft.world.Nameable {
+        implements PatternBehaviorHost, Nameable {
 
     private final PatternProviderLogic logic;
     private final PatternPushBehavior behavior;
@@ -48,7 +53,8 @@ public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
         this(AOContent.ME_PATTERN_PROVIDER_UPGRADE_ENTITY.get(), pos, state, 9);
     }
 
-    protected MEPatternProviderAddonBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
+    protected MEPatternProviderAddonBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
         this.logic = new PatternProviderLogic(getMainNode(), this, slots);
         this.behavior = new PatternPushBehavior(this, IActionSource.ofMachine(this));
@@ -78,8 +84,9 @@ public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
     public EnumSet<Direction> getTargets() {
         if (!isNetworkOnline()) return EnumSet.noneOf(Direction.class);
         var machine = getMachine();
-        var sides = OritechMachineLink.sidesFacingMachine(level, worldPosition,
-                machine == null ? null : machine.getPosForAddon());
+        var sides =
+                OritechMachineLink.sidesFacingMachine(
+                        level, worldPosition, machine == null ? null : machine.getPosForAddon());
         var dock = getDock();
         if (dock != null) {
             for (var side : Direction.values()) {
@@ -125,42 +132,44 @@ public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
     }
 
     @Override
-    protected appeng.api.networking.ticking.TickRateModulation onGridTick() {
+    protected TickRateModulation onGridTick() {
         return behavior.tick();
     }
 
     // ---- naming ----------------------------------------------------------------------------
 
-    public net.minecraft.network.chat.Component getName() {
+    public Component getName() {
         var customName = behavior.getCustomName();
         if (customName != null) return customName;
         var machine = getMachine();
-        if (machine instanceof net.minecraft.world.Nameable nameable) return nameable.getName();
+        if (machine instanceof Nameable nameable) return nameable.getName();
         if (machine != null && level != null) {
             return level.getBlockState(machine.getPosForAddon()).getBlock().getName();
         }
         return getBlockState().getBlock().getName();
     }
 
-    @org.jetbrains.annotations.Nullable
-    public net.minecraft.network.chat.Component getCustomName() {
+    @Nullable
+    public Component getCustomName() {
         return behavior.getCustomName();
     }
 
-    public void setCustomName(@org.jetbrains.annotations.Nullable net.minecraft.network.chat.Component name) {
+    public void setCustomName(@Nullable Component name) {
         behavior.setCustomName(name);
     }
 
     @Override
-    public appeng.api.implementations.blockentities.PatternContainerGroup getTerminalGroup() {
+    public PatternContainerGroup getTerminalGroup() {
         var machine = getMachine();
-        var icon = behavior.getCustomName() == null && machine != null && level != null
-                ? AEItemKey.of(level.getBlockState(machine.getPosForAddon()).getBlock()) : getTerminalIcon();
-        return new appeng.api.implementations.blockentities.PatternContainerGroup(icon, getName(), List.of());
+        var icon =
+                behavior.getCustomName() == null && machine != null && level != null
+                        ? AEItemKey.of(level.getBlockState(machine.getPosForAddon()).getBlock())
+                        : getTerminalIcon();
+        return new PatternContainerGroup(icon, getName(), List.of());
     }
 
     @Override
-    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return behavior.getUpdateTag(registries);
     }
 
@@ -170,8 +179,8 @@ public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
     }
 
     @Override
-    public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     // ---- persistence ----------------------------------------------------------------------
@@ -181,7 +190,6 @@ public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
         super.saveAdditional(nbt, registries);
         behavior.save(nbt, registries);
     }
-
 
     @Override
     protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {

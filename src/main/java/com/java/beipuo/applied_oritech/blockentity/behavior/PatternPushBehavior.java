@@ -28,8 +28,7 @@ public final class PatternPushBehavior {
     private final IActionSource actionSource;
     private boolean autoReturn = AOConfig.autoReturnOutputsByDefault();
     private boolean patternsInitialised;
-    @Nullable
-    private Component customName;
+    @Nullable private Component customName;
 
     public PatternPushBehavior(PatternBehaviorHost host, IActionSource actionSource) {
         this.host = host;
@@ -61,7 +60,8 @@ public final class PatternPushBehavior {
         be.setChanged();
         var level = be.getLevel();
         if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), Block.UPDATE_CLIENTS);
+            level.sendBlockUpdated(
+                    be.getBlockPos(), be.getBlockState(), be.getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -94,7 +94,8 @@ public final class PatternPushBehavior {
 
     private boolean returnOutputs(OritechMachineLink link) {
         var returns = logic().getReturnInv();
-        return OritechOutputTransfer.sweep(link,
+        return OritechOutputTransfer.sweep(
+                link,
                 (key, amount, mode) -> returns.insert(key, amount, mode, actionSource),
                 () -> host.hasMachineEnergy(AOConfig.rfPerTransfer()),
                 () -> host.spendMachineEnergy(AOConfig.rfPerTransfer()));
@@ -117,8 +118,10 @@ public final class PatternPushBehavior {
     }
 
     private void readCustomName(CompoundTag tag, HolderLookup.Provider registries) {
-        customName = tag.contains("CustomName")
-                ? Component.Serializer.fromJson(tag.getString("CustomName"), registries) : null;
+        customName =
+                tag.contains("CustomName")
+                        ? Component.Serializer.fromJson(tag.getString("CustomName"), registries)
+                        : null;
     }
 
     public void save(CompoundTag nbt, HolderLookup.Provider registries) {
@@ -129,7 +132,10 @@ public final class PatternPushBehavior {
 
     public void load(CompoundTag nbt, HolderLookup.Provider registries) {
         logic().readFromNBT(nbt, registries);
-        autoReturn = nbt.contains("auto_return") ? nbt.getBoolean("auto_return") : AOConfig.autoReturnOutputsByDefault();
+        autoReturn =
+                nbt.contains("auto_return")
+                        ? nbt.getBoolean("auto_return")
+                        : AOConfig.autoReturnOutputsByDefault();
         readCustomName(nbt, registries);
     }
 

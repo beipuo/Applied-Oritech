@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -51,7 +50,8 @@ public class MEInterfaceAddonBlockEntity extends MEAddonBlockEntity
         this(AOContent.ME_INTERFACE_UPGRADE_ENTITY.get(), pos, state, 9);
     }
 
-    protected MEInterfaceAddonBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
+    protected MEInterfaceAddonBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
         this.logic = new InterfaceLogic(getMainNode(), this, state.getBlock().asItem(), slots);
         this.behavior = new InterfaceBehavior(this, getMainNode(), IActionSource.ofMachine(this));

@@ -7,18 +7,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import appeng.menu.AEBaseMenu;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
+
+import appeng.menu.AEBaseMenu;
 
 import com.java.beipuo.applied_oritech.blockentity.behavior.AutoReturnHost;
 import com.java.beipuo.applied_oritech.menu.AutoReturnMenu;
 
 @Mixin(AEBaseMenu.class)
 public abstract class AutoReturnMenuMixin extends AbstractContainerMenu implements AutoReturnMenu {
-    @Unique
-    private boolean appliedOritech$autoReturn;
+    @Unique private boolean appliedOritech$autoReturn;
 
     protected AutoReturnMenuMixin(MenuType<?> type, int id) {
         super(type, id);
@@ -39,21 +39,24 @@ public abstract class AutoReturnMenuMixin extends AbstractContainerMenu implemen
     @Inject(method = "<init>", at = @At("RETURN"))
     private void appliedOritech$setup(CallbackInfo ci) {
         if (!appliedOritech$hasAutoReturn()) return;
-        addDataSlot(new DataSlot() {
-            @Override
-            public int get() {
-                if (isClientSide()) return appliedOritech$autoReturn ? 1 : 0;
-                return appliedOritech$readAutoReturn() ? 1 : 0;
-            }
+        addDataSlot(
+                new DataSlot() {
+                    @Override
+                    public int get() {
+                        if (isClientSide()) return appliedOritech$autoReturn ? 1 : 0;
+                        return appliedOritech$readAutoReturn() ? 1 : 0;
+                    }
 
-            @Override
-            public void set(int value) {
-                appliedOritech$autoReturn = value != 0;
-            }
-        });
-        registerClientAction("applied_oritech:toggle_auto_return", () -> {
-            if (getTarget() instanceof AutoReturnHost host) host.toggleAutoReturn();
-        });
+                    @Override
+                    public void set(int value) {
+                        appliedOritech$autoReturn = value != 0;
+                    }
+                });
+        registerClientAction(
+                "applied_oritech:toggle_auto_return",
+                () -> {
+                    if (getTarget() instanceof AutoReturnHost host) host.toggleAutoReturn();
+                });
     }
 
     @Override

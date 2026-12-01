@@ -38,7 +38,8 @@ public final class CompositeGridTickable implements IGridTickable {
         var b = ours.getTickingRequest(node);
         var min = Math.min(a.minTickRate(), b.minTickRate());
         var max = Math.max(a.maxTickRate(), b.maxTickRate());
-        var initial = Math.max(min, Math.min(max, Math.min(a.initialTickRate(), b.initialTickRate())));
+        var initial =
+                Math.max(min, Math.min(max, Math.min(a.initialTickRate(), b.initialTickRate())));
         return new TickingRequest(min, max, a.isSleeping() && b.isSleeping(), initial);
     }
 

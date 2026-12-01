@@ -10,10 +10,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 
-import rearth.oritech.api.item.ItemApi;
 import rearth.oritech.api.fluid.FluidApi;
+import rearth.oritech.api.item.ItemApi;
+import rearth.oritech.block.blocks.addons.MachineAddonBlock;
 import rearth.oritech.block.entity.MachineCoreEntity;
 import rearth.oritech.block.entity.addons.AddonBlockEntity;
+import rearth.oritech.block.entity.processing.RefineryBlockEntity;
 import rearth.oritech.util.MachineAddonController;
 import rearth.oritech.util.ScreenProvider;
 
@@ -30,18 +32,20 @@ import rearth.oritech.util.ScreenProvider;
  * outputs. Handing AE2 the raw storage instead is exactly what makes a stock pattern provider
  * shove ingredients into a machine's result slot.
  */
-public record OritechMachineLink(MachineAddonController machine,
-                                 ItemApi.InventoryStorage inventory,
-                                 FluidApi.FluidStorage fluidStorage,
-                                 int[] inputSlots,
-                                 int[] outputSlots) {
+public record OritechMachineLink(
+        MachineAddonController machine,
+        ItemApi.InventoryStorage inventory,
+        FluidApi.FluidStorage fluidStorage,
+        int[] inputSlots,
+        int[] outputSlots) {
 
     /**
      * Resolves the machine at {@code controllerPos}, or returns null when it is missing,
      * not an addon controller, or does not expose an inventory.
      */
     @Nullable
-    public static OritechMachineLink resolve(@Nullable Level level, @Nullable BlockPos controllerPos) {
+    public static OritechMachineLink resolve(
+            @Nullable Level level, @Nullable BlockPos controllerPos) {
         if (level == null || controllerPos == null || !level.hasChunkAt(controllerPos)) return null;
 
         var controller = level.getBlockEntity(controllerPos);
@@ -62,9 +66,12 @@ public record OritechMachineLink(MachineAddonController machine,
             (slot.output() ? outputs : inputs).add(slot.index());
         }
 
-        var fluids = machine instanceof FluidApi.BlockProvider provider
-                ? provider.getFluidStorage(null) : null;
-        return new OritechMachineLink(machine, inventory, fluids, toIntArray(inputs), toIntArray(outputs));
+        var fluids =
+                machine instanceof FluidApi.BlockProvider provider
+                        ? provider.getFluidStorage(null)
+                        : null;
+        return new OritechMachineLink(
+                machine, inventory, fluids, toIntArray(inputs), toIntArray(outputs));
     }
 
     /**
@@ -123,7 +130,7 @@ public record OritechMachineLink(MachineAddonController machine,
     public List<FluidApi.FluidStorage> fluidOutputs() {
         var result = new ArrayList<FluidApi.FluidStorage>();
         if (fluidStorage != null) result.add(fluidStorage);
-        if (machine instanceof rearth.oritech.block.entity.processing.RefineryBlockEntity refinery) {
+        if (machine instanceof RefineryBlockEntity refinery) {
             for (int i = 1; i <= refinery.getModuleCount(); i++) {
                 var tank = refinery.getOutputStorage(i);
                 if (tank != null && tank != fluidStorage) result.add(tank);
@@ -142,8 +149,8 @@ public record OritechMachineLink(MachineAddonController machine,
      * neighbours belongs to the machine. Accepting neighbouring addons as well as the machine
      * itself is what makes upgrades work when they sit at the end of an extender chain.
      */
-    public static EnumSet<Direction> sidesFacingMachine(@Nullable Level level, BlockPos self,
-            @Nullable BlockPos controllerPos) {
+    public static EnumSet<Direction> sidesFacingMachine(
+            @Nullable Level level, BlockPos self, @Nullable BlockPos controllerPos) {
         var sides = EnumSet.noneOf(Direction.class);
         if (level == null || controllerPos == null) return sides;
 
@@ -164,7 +171,7 @@ public record OritechMachineLink(MachineAddonController machine,
             if (neighbour instanceof MachineCoreEntity core) {
                 if (core.getCachedController() == controller) sides.add(direction);
             } else if (neighbour instanceof AddonBlockEntity addon) {
-                if (addon.getBlockState().getValue(rearth.oritech.block.blocks.addons.MachineAddonBlock.ADDON_USED)
+                if (addon.getBlockState().getValue(MachineAddonBlock.ADDON_USED)
                         && addon.getControllerPos().equals(controllerPos)) sides.add(direction);
             }
         }

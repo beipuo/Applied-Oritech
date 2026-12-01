@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -24,19 +25,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import com.java.beipuo.applied_oritech.block.MEDockBlock;
 import com.java.beipuo.applied_oritech.block.MEInterfaceUpgradeBlock;
 import com.java.beipuo.applied_oritech.block.MEPatternProviderUpgradeBlock;
-import com.java.beipuo.applied_oritech.blockentity.MEDockBlockEntity;
-import com.java.beipuo.applied_oritech.blockentity.MEInterfaceUpgradeBlockEntity;
-import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderUpgradeBlockEntity;
-import com.java.beipuo.applied_oritech.block.MEInterfaceAddonBlock;
-import com.java.beipuo.applied_oritech.block.MEPatternProviderAddonBlock;
 import com.java.beipuo.applied_oritech.block.core.MECoreBlock;
 import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
 import com.java.beipuo.applied_oritech.blockentity.MEDockBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.MEInterfaceUpgradeBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderUpgradeBlockEntity;
 import com.java.beipuo.applied_oritech.blockentity.core.MEInterfaceCoreBlockEntity;
 import com.java.beipuo.applied_oritech.blockentity.core.MEPatternCoreBlockEntity;
-import com.java.beipuo.applied_oritech.blockentity.MEInterfaceAddonBlockEntity;
-import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderAddonBlockEntity;
 import com.java.beipuo.applied_oritech.compat.extendedae.ExtendedAEContent;
+import com.java.beipuo.applied_oritech.item.MECoreBlockItem;
 
 /** Every block, item, block entity type and creative tab this mod registers. */
 public final class AOContent {
@@ -54,20 +51,31 @@ public final class AOContent {
 
     public static final DeferredBlock<MEDockBlock> ME_DOCK_BLOCK =
             BLOCKS.register("me_dock", () -> new MEDockBlock(machineAddonProperties()));
-    public static final DeferredBlock<MEPatternProviderUpgradeBlock> ME_PATTERN_PROVIDER_UPGRADE_BLOCK =
-            BLOCKS.register("me_pattern_provider_addon",
-                    () -> new MEPatternProviderUpgradeBlock(machineAddonProperties()));
+    public static final DeferredBlock<MEPatternProviderUpgradeBlock>
+            ME_PATTERN_PROVIDER_UPGRADE_BLOCK =
+                    BLOCKS.register(
+                            "me_pattern_provider_addon",
+                            () -> new MEPatternProviderUpgradeBlock(machineAddonProperties()));
     public static final DeferredBlock<MEInterfaceUpgradeBlock> ME_INTERFACE_UPGRADE_BLOCK =
-            BLOCKS.register("me_interface_addon",
+            BLOCKS.register(
+                    "me_interface_addon",
                     () -> new MEInterfaceUpgradeBlock(machineAddonProperties()));
 
     public static final DeferredBlock<MECoreBlock> ME_PATTERN_CORE_BLOCK =
-            BLOCKS.register("me_pattern_core",
-                    () -> new MECoreBlock(AOContent.machineCoreProperties(), () -> AOContent.ME_PATTERN_CORE_ENTITY.get()));
+            BLOCKS.register(
+                    "me_pattern_core",
+                    () ->
+                            new MECoreBlock(
+                                    AOContent.machineCoreProperties(),
+                                    () -> AOContent.ME_PATTERN_CORE_ENTITY.get()));
 
     public static final DeferredBlock<MECoreBlock> ME_INTERFACE_CORE_BLOCK =
-            BLOCKS.register("me_interface_core",
-                    () -> new MECoreBlock(AOContent.machineCoreProperties(), () -> AOContent.ME_INTERFACE_CORE_ENTITY.get()));
+            BLOCKS.register(
+                    "me_interface_core",
+                    () ->
+                            new MECoreBlock(
+                                    AOContent.machineCoreProperties(),
+                                    () -> AOContent.ME_INTERFACE_CORE_ENTITY.get()));
 
     static {
         MECoreTypes.CORE_BLOCKS.add(ME_PATTERN_CORE_BLOCK);
@@ -76,64 +84,91 @@ public final class AOContent {
 
     // ---- items ----------------------------------------------------------------------------
     public static final DeferredItem<BlockItem> ME_PATTERN_CORE =
-            ITEMS.register("me_pattern_core", () -> new com.java.beipuo.applied_oritech.item.MECoreBlockItem(
-                    ME_PATTERN_CORE_BLOCK.get(), new net.minecraft.world.item.Item.Properties()));
+            ITEMS.register(
+                    "me_pattern_core",
+                    () -> new MECoreBlockItem(ME_PATTERN_CORE_BLOCK.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> ME_INTERFACE_CORE =
-            ITEMS.register("me_interface_core", () -> new com.java.beipuo.applied_oritech.item.MECoreBlockItem(
-                    ME_INTERFACE_CORE_BLOCK.get(), new net.minecraft.world.item.Item.Properties()));
+            ITEMS.register(
+                    "me_interface_core",
+                    () ->
+                            new MECoreBlockItem(
+                                    ME_INTERFACE_CORE_BLOCK.get(), new Item.Properties()));
 
     public static final DeferredItem<BlockItem> ME_DOCK =
             ITEMS.registerSimpleBlockItem("me_dock", ME_DOCK_BLOCK);
     public static final DeferredItem<BlockItem> ME_PATTERN_PROVIDER_UPGRADE =
-            ITEMS.registerSimpleBlockItem("me_pattern_provider_addon", ME_PATTERN_PROVIDER_UPGRADE_BLOCK);
+            ITEMS.registerSimpleBlockItem(
+                    "me_pattern_provider_addon", ME_PATTERN_PROVIDER_UPGRADE_BLOCK);
     public static final DeferredItem<BlockItem> ME_INTERFACE_UPGRADE =
             ITEMS.registerSimpleBlockItem("me_interface_addon", ME_INTERFACE_UPGRADE_BLOCK);
 
     // ---- block entities -------------------------------------------------------------------
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEDockBlockEntity>> ME_DOCK_ENTITY =
-            blockEntity("me_dock", MEDockBlockEntity::new, ME_DOCK_BLOCK);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEPatternProviderUpgradeBlockEntity>> ME_PATTERN_PROVIDER_UPGRADE_ENTITY =
-            blockEntity("me_pattern_provider_addon", MEPatternProviderUpgradeBlockEntity::new,
-                    ME_PATTERN_PROVIDER_UPGRADE_BLOCK);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEInterfaceUpgradeBlockEntity>> ME_INTERFACE_UPGRADE_ENTITY =
-            blockEntity("me_interface_addon", MEInterfaceUpgradeBlockEntity::new,
-                    ME_INTERFACE_UPGRADE_BLOCK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEDockBlockEntity>>
+            ME_DOCK_ENTITY = blockEntity("me_dock", MEDockBlockEntity::new, ME_DOCK_BLOCK);
+    public static final DeferredHolder<
+                    BlockEntityType<?>, BlockEntityType<MEPatternProviderUpgradeBlockEntity>>
+            ME_PATTERN_PROVIDER_UPGRADE_ENTITY =
+                    blockEntity(
+                            "me_pattern_provider_addon",
+                            MEPatternProviderUpgradeBlockEntity::new,
+                            ME_PATTERN_PROVIDER_UPGRADE_BLOCK);
+    public static final DeferredHolder<
+                    BlockEntityType<?>, BlockEntityType<MEInterfaceUpgradeBlockEntity>>
+            ME_INTERFACE_UPGRADE_ENTITY =
+                    blockEntity(
+                            "me_interface_addon",
+                            MEInterfaceUpgradeBlockEntity::new,
+                            ME_INTERFACE_UPGRADE_BLOCK);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEPatternCoreBlockEntity>> ME_PATTERN_CORE_ENTITY =
-            blockEntity("me_pattern_core", MEPatternCoreBlockEntity::new, ME_PATTERN_CORE_BLOCK);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEInterfaceCoreBlockEntity>> ME_INTERFACE_CORE_ENTITY =
-            blockEntity("me_interface_core", MEInterfaceCoreBlockEntity::new, ME_INTERFACE_CORE_BLOCK);
+    public static final DeferredHolder<
+                    BlockEntityType<?>, BlockEntityType<MEPatternCoreBlockEntity>>
+            ME_PATTERN_CORE_ENTITY =
+                    blockEntity(
+                            "me_pattern_core",
+                            MEPatternCoreBlockEntity::new,
+                            ME_PATTERN_CORE_BLOCK);
+    public static final DeferredHolder<
+                    BlockEntityType<?>, BlockEntityType<MEInterfaceCoreBlockEntity>>
+            ME_INTERFACE_CORE_ENTITY =
+                    blockEntity(
+                            "me_interface_core",
+                            MEInterfaceCoreBlockEntity::new,
+                            ME_INTERFACE_CORE_BLOCK);
 
     // ---- creative tab ---------------------------------------------------------------------
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
-            "main",
-            () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.applied_oritech"))
-                    .icon(() -> ME_DOCK.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> {
-                        output.accept(ME_DOCK.get());
-                        output.accept(ME_PATTERN_PROVIDER_UPGRADE.get());
-                        output.accept(ME_INTERFACE_UPGRADE.get());
-                        output.accept(ME_PATTERN_CORE.get());
-                        output.accept(ME_INTERFACE_CORE.get());
-                        if (ModList.get().isLoaded("extendedae")) {
-                            ExtendedAEContent.addCreativeItems(output);
-                        }
-                    })
-                    .build());
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB =
+            CREATIVE_TABS.register(
+                    "main",
+                    () ->
+                            CreativeModeTab.builder()
+                                    .title(Component.translatable("itemGroup.applied_oritech"))
+                                    .icon(() -> ME_DOCK.get().getDefaultInstance())
+                                    .displayItems(
+                                            (parameters, output) -> {
+                                                output.accept(ME_DOCK.get());
+                                                output.accept(ME_PATTERN_PROVIDER_UPGRADE.get());
+                                                output.accept(ME_INTERFACE_UPGRADE.get());
+                                                output.accept(ME_PATTERN_CORE.get());
+                                                output.accept(ME_INTERFACE_CORE.get());
+                                                if (ModList.get().isLoaded("extendedae")) {
+                                                    ExtendedAEContent.addCreativeItems(output);
+                                                }
+                                            })
+                                    .build());
 
-    private AOContent() {
-    }
+    private AOContent() {}
 
     public static void register(IEventBus modEventBus) {
         if (ModList.get().isLoaded("extendedae")) {
             ExtendedAEContent.register(modEventBus);
         }
-        for (var name : new String[] { "me_interface", "me_pattern_provider" }) {
-            var oldId = ResourceLocation.fromNamespaceAndPath(Applied_oritech.MODID, name + "_upgrade");
-            var newId = ResourceLocation.fromNamespaceAndPath(Applied_oritech.MODID, name + "_addon");
+        for (var name : new String[] {"me_interface", "me_pattern_provider"}) {
+            var oldId =
+                    ResourceLocation.fromNamespaceAndPath(Applied_oritech.MODID, name + "_upgrade");
+            var newId =
+                    ResourceLocation.fromNamespaceAndPath(Applied_oritech.MODID, name + "_addon");
             BLOCKS.addAlias(oldId, newId);
             ITEMS.addAlias(oldId, newId);
             BLOCK_ENTITIES.addAlias(oldId, newId);
@@ -157,9 +192,12 @@ public final class AOContent {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion();
     }
 
-    public static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> blockEntity(
-            String name, BlockEntityType.BlockEntitySupplier<T> factory, Supplier<? extends Block> block) {
-        return BLOCK_ENTITIES.register(name,
-                () -> BlockEntityType.Builder.of(factory, block.get()).build(null));
+    public static <T extends BlockEntity>
+            DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> blockEntity(
+                    String name,
+                    BlockEntityType.BlockEntitySupplier<T> factory,
+                    Supplier<? extends Block> block) {
+        return BLOCK_ENTITIES.register(
+                name, () -> BlockEntityType.Builder.of(factory, block.get()).build(null));
     }
 }

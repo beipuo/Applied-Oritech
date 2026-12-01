@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -22,7 +23,6 @@ import rearth.oritech.util.MachineAddonController;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicking;
-import com.java.beipuo.applied_oritech.machine.AddonConsumption;
 import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
 
@@ -54,8 +54,7 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
     }
 
     /** Called when the grid this node belongs to changes. */
-    protected void onGridChanged() {
-    }
+    protected void onGridChanged() {}
 
     /**
      * Periodic work scheduled by AE2's tick manager (rate {@value AOGridTicker#MIN_RATE} to
@@ -133,10 +132,12 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
     /** The Oritech machine controlling this addon, or null when unattached. */
     @Nullable
     public MachineAddonController getMachine() {
-        if (isRemoved() || !getBlockState().getValue(MachineAddonBlock.ADDON_USED) || level == null
+        if (isRemoved()
+                || !getBlockState().getValue(MachineAddonBlock.ADDON_USED)
+                || level == null
                 || !level.hasChunkAt(getControllerPos())) return null;
         return level.getBlockEntity(getControllerPos()) instanceof MachineAddonController machine
-                && machine.getConnectedAddons().contains(worldPosition)
+                        && machine.getConnectedAddons().contains(worldPosition)
                 ? machine
                 : null;
     }
@@ -168,7 +169,7 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
         if (storage == null || storage.amount < cost) return false;
 
         storage.amount -= cost;
-        if (machine instanceof net.minecraft.world.level.block.entity.BlockEntity entity) {
+        if (machine instanceof BlockEntity entity) {
             entity.setChanged();
         }
         return true;

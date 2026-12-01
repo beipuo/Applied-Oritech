@@ -4,14 +4,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.network.chat.Component;
 
 import com.java.beipuo.applied_oritech.blockentity.MEDockBlockEntity;
 
@@ -23,17 +25,17 @@ import com.java.beipuo.applied_oritech.blockentity.MEDockBlockEntity;
  * faces to connect from.
  */
 public class MEDockBlock extends AOGridAddonBlock {
-    public static final net.minecraft.world.level.block.state.properties.BooleanProperty ONLINE =
-            net.minecraft.world.level.block.state.properties.BooleanProperty.create("online");
+    public static final BooleanProperty ONLINE = BooleanProperty.create("online");
 
     public MEDockBlock(Properties settings) {
-        super(settings, AddonSettings.getDefaultSettings().withExtender(true).withNeedsSupport(false));
+        super(
+                settings,
+                AddonSettings.getDefaultSettings().withExtender(true).withNeedsSupport(false));
         registerDefaultState(defaultBlockState().setValue(ONLINE, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<
-            net.minecraft.world.level.block.Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(ONLINE);
     }
@@ -51,13 +53,17 @@ public class MEDockBlock extends AOGridAddonBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-            Player player, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MEDockBlockEntity dock) {
-            var message = dock.getMachine() == null ? "not_attached"
-                    : dock.isOnline() ? "dock_online" : "dock_offline";
-            player.displayClientMessage(Component.translatable("message.applied_oritech." + message,
-                    dock.findGroupUpgrades().size()), true);
+            var message =
+                    dock.getMachine() == null
+                            ? "not_attached"
+                            : dock.isOnline() ? "dock_online" : "dock_offline";
+            player.displayClientMessage(
+                    Component.translatable(
+                            "message.applied_oritech." + message, dock.findGroupUpgrades().size()),
+                    true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

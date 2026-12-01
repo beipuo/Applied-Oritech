@@ -8,9 +8,12 @@ import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 
+import rearth.oritech.api.fluid.FluidApi;
+
+import dev.architectury.fluid.FluidStack;
+
 public final class OritechOutputTransfer {
-    private OritechOutputTransfer() {
-    }
+    private OritechOutputTransfer() {}
 
     @FunctionalInterface
     public interface Insert {
@@ -22,7 +25,11 @@ public final class OritechOutputTransfer {
      *
      * @return true when anything was moved
      */
-    public static boolean sweep(OritechMachineLink link, Insert target, BooleanSupplier hasEnergy, Runnable spendEnergy) {
+    public static boolean sweep(
+            OritechMachineLink link,
+            Insert target,
+            BooleanSupplier hasEnergy,
+            Runnable spendEnergy) {
         var moved = new boolean[1];
         var inventory = link.inventory();
         for (var slot : link.outputSlots()) {
@@ -36,7 +43,8 @@ public final class OritechOutputTransfer {
             if (taken <= 0) continue;
             var stored = target.insert(key, taken, Actionable.MODULATE);
             if (stored < taken) {
-                inventory.setStackInSlot(slot, stack.copyWithCount(stack.getCount() - (int) stored));
+                inventory.setStackInSlot(
+                        slot, stack.copyWithCount(stack.getCount() - (int) stored));
             }
             inventory.update();
             if (stored > 0) {
@@ -51,8 +59,12 @@ public final class OritechOutputTransfer {
     }
 
     /** @return false when energy ran out and the whole sweep should stop */
-    private static boolean sweepFluids(rearth.oritech.api.fluid.FluidApi.FluidStorage fluids, Insert target,
-            BooleanSupplier hasEnergy, Runnable spendEnergy, boolean[] moved) {
+    private static boolean sweepFluids(
+            FluidApi.FluidStorage fluids,
+            Insert target,
+            BooleanSupplier hasEnergy,
+            Runnable spendEnergy,
+            boolean[] moved) {
         if (!fluids.supportsExtraction()) return true;
         for (var stack : List.copyOf(fluids.getContent())) {
             if (stack.isEmpty()) continue;
@@ -60,12 +72,12 @@ public final class OritechOutputTransfer {
             var accepted = target.insert(key, stack.getAmount(), Actionable.SIMULATE);
             if (accepted <= 0) continue;
             if (!hasEnergy.getAsBoolean()) return false;
-            var request = dev.architectury.fluid.FluidStack.create(stack.getFluid(), accepted);
+            var request = FluidStack.create(stack.getFluid(), accepted);
             var extractable = fluids.extract(request, true);
             if (extractable <= 0) continue;
             var stored = target.insert(key, extractable, Actionable.MODULATE);
             if (stored <= 0) continue;
-            fluids.extract(dev.architectury.fluid.FluidStack.create(stack.getFluid(), stored), false);
+            fluids.extract(FluidStack.create(stack.getFluid(), stored), false);
             fluids.update();
             spendEnergy.run();
             moved[0] = true;

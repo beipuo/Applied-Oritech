@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,7 +22,9 @@ import appeng.api.inventories.ISegmentedInventory;
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.helpers.InterfaceLogic;
+import appeng.menu.locator.MenuLocators;
 
 import com.java.beipuo.applied_oritech.AOConfig;
 import com.java.beipuo.applied_oritech.AOContent;
@@ -42,14 +45,14 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
 
     private final InterfaceLogic logic;
     private final InterfaceBehavior behavior;
-    @Nullable
-    private Component customName;
+    @Nullable private Component customName;
 
     public MEInterfaceCoreBlockEntity(BlockPos pos, BlockState state) {
         this(AOContent.ME_INTERFACE_CORE_ENTITY.get(), pos, state, 9);
     }
 
-    protected MEInterfaceCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
+    protected MEInterfaceCoreBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
         this.logic = new InterfaceLogic(getMainNode(), this, state.getBlock().asItem(), slots);
         this.behavior = new InterfaceBehavior(this, getMainNode(), IActionSource.ofMachine(this));
@@ -59,8 +62,8 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
     // ---- InterfaceLogicHost ----------------------------------------------------------------
 
     @Override
-    public void openMEMenu(net.minecraft.world.entity.player.Player player) {
-        openMenu(player, appeng.menu.locator.MenuLocators.forBlockEntity(this));
+    public void openMEMenu(Player player) {
+        openMenu(player, MenuLocators.forBlockEntity(this));
     }
 
     @Override
@@ -101,7 +104,7 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
     // ---- stocking / auto return ------------------------------------------------------------
 
     @Override
-    protected appeng.api.networking.ticking.TickRateModulation onGridTick() {
+    protected TickRateModulation onGridTick() {
         super.onGridTick();
         return behavior.tick();
     }
@@ -135,14 +138,16 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
         customName = name;
         setChanged();
         if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            level.sendBlockUpdated(
+                    getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var tag = super.getUpdateTag(registries);
-        if (customName != null) tag.putString(CUSTOM_NAME, Component.Serializer.toJson(customName, registries));
+        if (customName != null)
+            tag.putString(CUSTOM_NAME, Component.Serializer.toJson(customName, registries));
         return tag;
     }
 
@@ -157,14 +162,18 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
     protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
         super.saveAdditional(nbt, registries);
         behavior.save(nbt, registries);
-        if (customName != null) nbt.putString(CUSTOM_NAME, Component.Serializer.toJson(customName, registries));
+        if (customName != null)
+            nbt.putString(CUSTOM_NAME, Component.Serializer.toJson(customName, registries));
     }
 
     @Override
     protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
         super.loadAdditional(nbt, registries);
         behavior.load(nbt, registries);
-        customName = nbt.contains(CUSTOM_NAME) ? Component.Serializer.fromJson(nbt.getString(CUSTOM_NAME), registries) : null;
+        customName =
+                nbt.contains(CUSTOM_NAME)
+                        ? Component.Serializer.fromJson(nbt.getString(CUSTOM_NAME), registries)
+                        : null;
     }
 
     @Override

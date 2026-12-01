@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import appeng.menu.locator.MenuLocators;
 
-import com.java.beipuo.applied_oritech.blockentity.MEInterfaceAddonBlockEntity;
 import com.java.beipuo.applied_oritech.blockentity.MEAddonBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.MEInterfaceAddonBlockEntity;
 
 /**
  * The ME Interface Upgrade block. Right-click opens AE2's own interface menu, where the stock list

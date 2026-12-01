@@ -18,8 +18,8 @@ public final class OritechPatternInputStorage implements MEStorage {
     private final Supplier<? extends MachinePushSource> provider;
     private final Component description;
 
-    public OritechPatternInputStorage(Supplier<? extends MachinePushSource> provider,
-            Component description) {
+    public OritechPatternInputStorage(
+            Supplier<? extends MachinePushSource> provider, Component description) {
         this.provider = provider;
         this.description = description;
     }
@@ -28,13 +28,15 @@ public final class OritechPatternInputStorage implements MEStorage {
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
         var upgrade = provider.get();
         var cost = AOConfig.rfPerTransfer();
-        if (upgrade == null || !upgrade.isNetworkOnline() || !upgrade.hasMachineEnergy(cost)) return 0;
+        if (upgrade == null || !upgrade.isNetworkOnline() || !upgrade.hasMachineEnergy(cost))
+            return 0;
         var link = upgrade.getMachineLink();
         if (link == null) return 0;
         MEStorage storage = new OritechMachineStorage(link, description);
         if (link.hasFluids()) {
-            storage = new OritechMachineMEStorage(storage,
-                    new OritechFluidStorage(link.fluidStorage(), description));
+            storage =
+                    new OritechMachineMEStorage(
+                            storage, new OritechFluidStorage(link.fluidStorage(), description));
         }
         var accepted = storage.insert(what, amount, Actionable.SIMULATE, source);
         if (mode == Actionable.SIMULATE || accepted <= 0) return accepted;

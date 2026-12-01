@@ -49,7 +49,9 @@ public class OritechMachineStorage implements MEStorage {
             var slotLimit = Math.max(1, inventory.getSlotLimit(slot));
             var want = (int) Math.min(remaining, Math.min(slotLimit, Integer.MAX_VALUE));
 
-            var moved = inventory.insertToSlot(itemKey.toStack(want), slot, mode == Actionable.SIMULATE);
+            var moved =
+                    inventory.insertToSlot(
+                            itemKey.toStack(want), slot, mode == Actionable.SIMULATE);
             inserted += moved;
         }
 
@@ -76,7 +78,9 @@ public class OritechMachineStorage implements MEStorage {
             var want = (int) Math.min(remaining, present.getCount());
             if (want <= 0) continue;
 
-            var moved = inventory.extractFromSlot(itemKey.toStack(want), slot, mode == Actionable.SIMULATE);
+            var moved =
+                    inventory.extractFromSlot(
+                            itemKey.toStack(want), slot, mode == Actionable.SIMULATE);
             extracted += moved;
         }
 

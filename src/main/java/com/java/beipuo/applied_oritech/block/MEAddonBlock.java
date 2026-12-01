@@ -14,9 +14,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,7 +33,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
 
 import com.java.beipuo.applied_oritech.blockentity.MEAddonBlockEntity;
 
@@ -46,22 +48,25 @@ public abstract class MEAddonBlock extends AOGridAddonBlock {
     private static Map<Direction, VoxelShape> createShapes() {
         var shapes = new EnumMap<Direction, VoxelShape>(Direction.class);
         for (var direction : Direction.values()) {
-            shapes.put(direction, Shapes.or(
-                    orientedBox(direction, 4, 0, 4, 12, 1, 12),
-                    orientedBox(direction, 4, 1, 6, 6, 4, 10),
-                    orientedBox(direction, 10, 1, 6, 12, 3, 10),
-                    orientedBox(direction, 2, 3, 2, 14, 5, 14),
-                    orientedBox(direction, 3, 5, 3, 13, 6, 13),
-                    orientedBox(direction, 1, 3, 4, 3, 8, 12),
-                    orientedBox(direction, 13, 3, 4, 15, 8, 12),
-                    orientedBox(direction, 5, 3, 1, 11, 6, 3),
-                    orientedBox(direction, 5, 3, 13, 11, 6, 15)).optimize());
+            shapes.put(
+                    direction,
+                    Shapes.or(
+                                    orientedBox(direction, 4, 0, 4, 12, 1, 12),
+                                    orientedBox(direction, 4, 1, 6, 6, 4, 10),
+                                    orientedBox(direction, 10, 1, 6, 12, 3, 10),
+                                    orientedBox(direction, 2, 3, 2, 14, 5, 14),
+                                    orientedBox(direction, 3, 5, 3, 13, 6, 13),
+                                    orientedBox(direction, 1, 3, 4, 3, 8, 12),
+                                    orientedBox(direction, 13, 3, 4, 15, 8, 12),
+                                    orientedBox(direction, 5, 3, 1, 11, 6, 3),
+                                    orientedBox(direction, 5, 3, 13, 11, 6, 15))
+                            .optimize());
         }
         return Map.copyOf(shapes);
     }
 
-    private static VoxelShape orientedBox(Direction direction, double x1, double y1, double z1,
-            double x2, double y2, double z2) {
+    private static VoxelShape orientedBox(
+            Direction direction, double x1, double y1, double z1, double x2, double y2, double z2) {
         return switch (direction) {
             case UP -> Block.box(x1, y1, z1, x2, y2, z2);
             case DOWN -> Block.box(x1, 16 - y2, 16 - z2, x2, 16 - y1, 16 - z1);
@@ -78,13 +83,14 @@ public abstract class MEAddonBlock extends AOGridAddonBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.get(state.getValue(ORIENTATION));
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
-            CollisionContext context) {
+    public VoxelShape getCollisionShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES.get(state.getValue(ORIENTATION));
     }
 
@@ -102,15 +108,21 @@ public abstract class MEAddonBlock extends AOGridAddonBlock {
     }
 
     @Override
-    public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return canAttach(level, pos, state.getValue(ORIENTATION).getOpposite());
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
-            net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (direction == state.getValue(ORIENTATION).getOpposite() && !state.canSurvive(level, pos)) {
-            return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+    public BlockState updateShape(
+            BlockState state,
+            Direction direction,
+            BlockState neighborState,
+            LevelAccessor level,
+            BlockPos pos,
+            BlockPos neighborPos) {
+        if (direction == state.getValue(ORIENTATION).getOpposite()
+                && !state.canSurvive(level, pos)) {
+            return Blocks.AIR.defaultBlockState();
         }
         return state;
     }
@@ -127,8 +139,8 @@ public abstract class MEAddonBlock extends AOGridAddonBlock {
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
-            BlockEntityType<T> type) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) return null;
         return (tickLevel, pos, tickState, blockEntity) -> {
             if (blockEntity instanceof MEAddonBlockEntity upgrade) upgrade.tickServer();
@@ -144,14 +156,20 @@ public abstract class MEAddonBlock extends AOGridAddonBlock {
      * vanilla containers rely on the same ordering.
      */
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
+    protected void onRemove(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            BlockState newState,
             boolean movedByPiston) {
-        if (!level.isClientSide() && !state.is(newState.getBlock())
+        if (!level.isClientSide()
+                && !state.is(newState.getBlock())
                 && level.getBlockEntity(pos) instanceof MEAddonBlockEntity upgrade) {
             var drops = new ArrayList<ItemStack>();
             upgrade.addAdditionalDrops(drops);
             for (var drop : drops) {
-                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
+                Containers.dropItemStack(
+                        level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
             }
             upgrade.clearLogicContent();
         }
@@ -159,10 +177,11 @@ public abstract class MEAddonBlock extends AOGridAddonBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-            BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (!(level.getBlockEntity(pos) instanceof MEAddonBlockEntity upgrade)) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof MEAddonBlockEntity upgrade))
+            return InteractionResult.PASS;
 
         if (!upgrade.isAttachedToMachine()) {
             player.displayClientMessage(

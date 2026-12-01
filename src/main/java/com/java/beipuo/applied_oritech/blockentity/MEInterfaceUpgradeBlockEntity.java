@@ -9,7 +9,8 @@ public class MEInterfaceUpgradeBlockEntity extends MEInterfaceAddonBlockEntity {
         super(pos, state);
     }
 
-    protected MEInterfaceUpgradeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
+    protected MEInterfaceUpgradeBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state, slots);
     }
 }

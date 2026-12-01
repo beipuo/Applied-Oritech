@@ -36,7 +36,8 @@ public final class InterfaceBehavior {
     private final IActionSource actionSource;
     private boolean autoReturn = AOConfig.autoReturnOutputsByDefault();
 
-    public InterfaceBehavior(InterfaceBehaviorHost host, IManagedGridNode node, IActionSource actionSource) {
+    public InterfaceBehavior(
+            InterfaceBehaviorHost host, IManagedGridNode node, IActionSource actionSource) {
         this.host = host;
         this.node = node;
         this.actionSource = actionSource;
@@ -86,18 +87,24 @@ public final class InterfaceBehavior {
         var stocked = logic.getStorage();
         MEStorage machine = new OritechMachineStorage(link, machineName());
         if (link.hasFluids()) {
-            machine = new OritechMachineMEStorage(machine,
-                    new OritechFluidStorage(link.fluidStorage(), machineName()));
+            machine =
+                    new OritechMachineMEStorage(
+                            machine, new OritechFluidStorage(link.fluidStorage(), machineName()));
         }
         for (int slot = 0; slot < stocked.size(); slot++) {
             var entry = stocked.getStack(slot);
             var configured = logic.getConfig().getStack(slot);
             if (entry == null || configured == null || configured.amount() <= 0) continue;
             var key = entry.what();
-            var matches = key.equals(configured.what())
-                    || logic.getUpgrades().isInstalled(AEItems.FUZZY_CARD)
-                    && configured.what().fuzzyEquals(key,
-                            logic.getConfigManager().getSetting(Settings.FUZZY_MODE));
+            var matches =
+                    key.equals(configured.what())
+                            || logic.getUpgrades().isInstalled(AEItems.FUZZY_CARD)
+                                    && configured
+                                            .what()
+                                            .fuzzyEquals(
+                                                    key,
+                                                    logic.getConfigManager()
+                                                            .getSetting(Settings.FUZZY_MODE));
             if (!matches) continue;
             var amount = entry.amount();
 
@@ -126,9 +133,16 @@ public final class InterfaceBehavior {
     private boolean returnOutputs(OritechMachineLink link) {
         var grid = node.getGrid();
         if (grid == null) return false;
-        return OritechOutputTransfer.sweep(link,
-                (key, amount, mode) -> StorageHelper.poweredInsert(
-                        grid.getEnergyService(), grid.getStorageService().getInventory(), key, amount, actionSource, mode),
+        return OritechOutputTransfer.sweep(
+                link,
+                (key, amount, mode) ->
+                        StorageHelper.poweredInsert(
+                                grid.getEnergyService(),
+                                grid.getStorageService().getInventory(),
+                                key,
+                                amount,
+                                actionSource,
+                                mode),
                 () -> host.hasMachineEnergy(AOConfig.rfPerTransfer()),
                 () -> host.spendMachineEnergy(AOConfig.rfPerTransfer()));
     }
@@ -140,7 +154,10 @@ public final class InterfaceBehavior {
 
     public void load(CompoundTag nbt, HolderLookup.Provider registries) {
         logic().readFromNBT(nbt, registries);
-        autoReturn = nbt.contains("auto_return") ? nbt.getBoolean("auto_return") : AOConfig.autoReturnOutputsByDefault();
+        autoReturn =
+                nbt.contains("auto_return")
+                        ? nbt.getBoolean("auto_return")
+                        : AOConfig.autoReturnOutputsByDefault();
     }
 
     public void addDrops(List<ItemStack> drops) {

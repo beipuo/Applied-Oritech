@@ -9,7 +9,8 @@ public class MEPatternProviderUpgradeBlockEntity extends MEPatternProviderAddonB
         super(pos, state);
     }
 
-    protected MEPatternProviderUpgradeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
+    protected MEPatternProviderUpgradeBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state, slots);
     }
 }

@@ -9,8 +9,7 @@ import appeng.api.networking.ticking.IGridTickable;
 
 /** Helpers around {@link AOGridTicker}. */
 public final class AOGridTicking {
-    private AOGridTicking() {
-    }
+    private AOGridTicking() {}
 
     /** Asks the grid to tick this node's {@link IGridTickable} as soon as possible. */
     public static void alert(IManagedGridNode node) {
@@ -26,9 +25,14 @@ public final class AOGridTicking {
         if (!(be.getLevel() instanceof ServerLevel level)) return;
         var server = level.getServer();
         var pos = be.getBlockPos();
-        server.tell(new TickTask(server.getTickCount(), () -> {
-            if (!be.isRemoved() && level.isLoaded(pos) && level.getBlockEntity(pos) == be) task.run();
-        }));
+        server.tell(
+                new TickTask(
+                        server.getTickCount(),
+                        () -> {
+                            if (!be.isRemoved()
+                                    && level.isLoaded(pos)
+                                    && level.getBlockEntity(pos) == be) task.run();
+                        }));
     }
 
     /**
@@ -39,12 +43,15 @@ public final class AOGridTicking {
     public static Object mergeService(Class<?> type, Object existing, Object added) {
         if (type != IGridTickable.class || existing == null || existing == added) return added;
         if (added instanceof AOGridTicker ours && existing instanceof IGridTickable logic) {
-            if (logic instanceof CompositeGridTickable composite) return new CompositeGridTickable(ours, unwrapLogic(composite));
+            if (logic instanceof CompositeGridTickable composite)
+                return new CompositeGridTickable(ours, unwrapLogic(composite));
             return new CompositeGridTickable(ours, logic);
         }
         if (added instanceof IGridTickable logic) {
-            if (existing instanceof AOGridTicker ours) return new CompositeGridTickable(ours, logic);
-            if (existing instanceof CompositeGridTickable composite) return new CompositeGridTickable(composite.ours(), logic);
+            if (existing instanceof AOGridTicker ours)
+                return new CompositeGridTickable(ours, logic);
+            if (existing instanceof CompositeGridTickable composite)
+                return new CompositeGridTickable(composite.ours(), logic);
         }
         return added;
     }

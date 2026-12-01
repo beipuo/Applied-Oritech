@@ -30,25 +30,36 @@ public abstract class AOGridAddonBlock extends MachineAddonBlock {
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
-            @Nullable LivingEntity placer, ItemStack stack) {
+    public void setPlacedBy(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            @Nullable LivingEntity placer,
+            ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (!level.isClientSide() && placer instanceof Player player
+        if (!level.isClientSide()
+                && placer instanceof Player player
                 && level.getBlockEntity(pos) instanceof AOGridAddonBlockEntity addon) {
             addon.getMainNode().setOwningPlayer(player);
         }
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState,
+    protected void onRemove(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            BlockState newState,
             boolean movedByPiston) {
-        if (!level.isClientSide() && !state.is(newState.getBlock())
+        if (!level.isClientSide()
+                && !state.is(newState.getBlock())
                 && state.hasProperty(MachineAddonBlock.ADDON_USED)
                 && state.getValue(MachineAddonBlock.ADDON_USED)
                 && level.getBlockEntity(pos) instanceof AOGridAddonBlockEntity addon) {
             var machine = addon.getMachine();
-            if (machine != null && !(machine instanceof AddonConsumption consumption
-                    && consumption.appliedOritech$isConsumingAddons())) {
+            if (machine != null
+                    && !(machine instanceof AddonConsumption consumption
+                            && consumption.appliedOritech$isConsumingAddons())) {
                 machine.initAddons(pos);
             }
         }
@@ -56,9 +67,13 @@ public abstract class AOGridAddonBlock extends MachineAddonBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
-            List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(getDescriptionId().replace("block.", "tooltip."))
-                .withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(
+            ItemStack stack,
+            Item.TooltipContext context,
+            List<Component> tooltip,
+            TooltipFlag flag) {
+        tooltip.add(
+                Component.translatable(getDescriptionId().replace("block.", "tooltip."))
+                        .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -16,6 +16,7 @@ import appeng.api.networking.GridFlags;
 import appeng.api.networking.GridHelper;
 import appeng.api.networking.IGridMultiblock;
 import appeng.api.networking.IGridNode;
+
 import rearth.oritech.util.MachineAddonController;
 
 /**
@@ -29,12 +30,9 @@ import rearth.oritech.util.MachineAddonController;
  */
 public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implements IGridMultiblock {
 
-
     protected MEAddonBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        getMainNode()
-                .setInWorldNode(false)
-                .addService(IGridMultiblock.class, this);
+        getMainNode().setInWorldNode(false).addService(IGridMultiblock.class, this);
     }
 
     /**
@@ -54,21 +52,25 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
 
     /** {@link #getDock()} is called many times per tick; cache its result for the current game tick. */
     private long dockCacheTick = Long.MIN_VALUE;
-    @Nullable
-    private MEDockBlockEntity cachedDock;
+
+    @Nullable private MEDockBlockEntity cachedDock;
+
     @Nullable
     public MEDockBlockEntity getDock() {
         if (level == null || isRemoved()) return null;
         var now = level.getGameTime();
-        if (dockCacheTick == now && (cachedDock == null || !cachedDock.isRemoved())) return cachedDock;
+        if (dockCacheTick == now && (cachedDock == null || !cachedDock.isRemoved()))
+            return cachedDock;
         cachedDock = findDock();
         dockCacheTick = now;
         return cachedDock;
     }
+
     private void invalidateDockCache() {
         dockCacheTick = Long.MIN_VALUE;
         cachedDock = null;
     }
+
     @Nullable
     private MEDockBlockEntity findDock() {
         var directMachine = super.getMachine();
@@ -81,7 +83,9 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
             if (machine == null || directMachine != null && machine != directMachine) continue;
             if (adjacent == null || pos.compareTo(adjacent.getBlockPos()) < 0) adjacent = dock;
         }
-        return adjacent != null ? adjacent : MEDockBlockEntity.chooseDockFor(level, directMachine, worldPosition);
+        return adjacent != null
+                ? adjacent
+                : MEDockBlockEntity.chooseDockFor(level, directMachine, worldPosition);
     }
 
     @Override
@@ -142,7 +146,10 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
     public boolean isNetworkOnline() {
         var node = getMainNode().getNode();
         var dock = getDock();
-        return node != null && node.isActive() && dock != null && dock.isOnline()
+        return node != null
+                && node.isActive()
+                && dock != null
+                && dock.isOnline()
                 && node.getGrid() == dock.getMainNode().getGrid();
     }
 
@@ -162,8 +169,7 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
     }
 
     /** Cheap per-tick work that must not wait for the grid (e.g. one-time initialisation). */
-    protected void onServerTick() {
-    }
+    protected void onServerTick() {}
 
     /**
      * Contents that must not be destroyed when the block breaks — encoded patterns, stocked items,

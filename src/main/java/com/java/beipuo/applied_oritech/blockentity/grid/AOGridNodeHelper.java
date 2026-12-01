@@ -3,10 +3,9 @@ package com.java.beipuo.applied_oritech.blockentity.grid;
 import java.util.Set;
 
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.GridHelper;
@@ -33,15 +32,17 @@ public final class AOGridNodeHelper<H extends BlockEntity & IGridConnectedBlockE
      */
     public AOGridNodeHelper(H host, Runnable onGridChanged) {
         this.host = host;
-        BlockEntityNodeListener<H> listener = new BlockEntityNodeListener<>() {
-            @Override
-            public void onGridChanged(H owner, IGridNode gridNode) {
-                onGridChanged.run();
-            }
-        };
-        this.node = GridHelper.createManagedNode(host, listener)
-                .setVisualRepresentation(host.getBlockState().getBlock())
-                .setTagName(TAG_NAME);
+        BlockEntityNodeListener<H> listener =
+                new BlockEntityNodeListener<>() {
+                    @Override
+                    public void onGridChanged(H owner, IGridNode gridNode) {
+                        onGridChanged.run();
+                    }
+                };
+        this.node =
+                GridHelper.createManagedNode(host, listener)
+                        .setVisualRepresentation(host.getBlockState().getBlock())
+                        .setTagName(TAG_NAME);
     }
 
     public AOGridNodeHelper(H host, ItemStack icon, Set<GridFlags> flags, Runnable onGridChanged) {
@@ -66,16 +67,17 @@ public final class AOGridNodeHelper<H extends BlockEntity & IGridConnectedBlockE
 
     /** Call from {@code clearRemoved}. AE2 requires create() in a ticking chunk, never during load. */
     public void onClearRemoved() {
-        onClearRemoved(() -> {
-        });
+        onClearRemoved(() -> {});
     }
 
     /** As {@link #onClearRemoved()}, then runs {@code onReady} once the node exists. */
     public void onClearRemoved(Runnable onReady) {
-        GridHelper.onFirstTick(host, be -> {
-            node.create(be.getLevel(), be.getBlockPos());
-            onReady.run();
-        });
+        GridHelper.onFirstTick(
+                host,
+                be -> {
+                    node.create(be.getLevel(), be.getBlockPos());
+                    onReady.run();
+                });
     }
 
     /** Call from {@code setRemoved} and {@code onChunkUnloaded}. */

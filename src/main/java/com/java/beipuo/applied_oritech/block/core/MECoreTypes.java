@@ -9,9 +9,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 
-import com.java.beipuo.applied_oritech.mixin.BlockEntityTypeFieldAccessor;
-
 import rearth.oritech.init.BlockEntitiesContent;
+
+import com.java.beipuo.applied_oritech.mixin.BlockEntityTypeFieldAccessor;
 
 /**
  * Lets ME core block entities extend Oritech's {@code MachineCoreEntity}, whose constructor hard-codes
@@ -31,7 +31,8 @@ public final class MECoreTypes {
 
     public static void onAddBlocks(BlockEntityTypeAddBlocksEvent event) {
         if (CORE_BLOCKS.isEmpty()) return;
-        event.modify(BlockEntitiesContent.MACHINE_CORE_ENTITY,
+        event.modify(
+                BlockEntitiesContent.MACHINE_CORE_ENTITY,
                 CORE_BLOCKS.stream().map(Supplier::get).toArray(Block[]::new));
     }
 
