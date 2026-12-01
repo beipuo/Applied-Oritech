@@ -8,7 +8,9 @@
     "AddonSplicerBlockEntityMixin",
     "MachineAddonSplicerOperationMixin",
     "ExtendedAERenamerMixin",
-    "AutoReturnMenuMixin"
+    "AutoReturnMenuMixin",
+    "BlockEntityTypeFieldAccessor",
+    "PatternProviderLogicMixin"
   ],
   "client": [
     "AutoReturnScreenMixin"

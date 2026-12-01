@@ -12,14 +12,13 @@ import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
 
 import com.java.beipuo.applied_oritech.AOConfig;
-import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderAddonBlockEntity;
 
 /** A cached AE2 capability must resolve attachment again before every operation. */
 public final class OritechPatternInputStorage implements MEStorage {
-    private final Supplier<MEPatternProviderAddonBlockEntity> provider;
+    private final Supplier<? extends MachinePushSource> provider;
     private final Component description;
 
-    public OritechPatternInputStorage(Supplier<MEPatternProviderAddonBlockEntity> provider,
+    public OritechPatternInputStorage(Supplier<? extends MachinePushSource> provider,
             Component description) {
         this.provider = provider;
         this.description = description;

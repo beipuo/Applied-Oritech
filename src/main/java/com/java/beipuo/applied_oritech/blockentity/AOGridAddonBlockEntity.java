@@ -9,19 +9,17 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import appeng.api.networking.GridHelper;
-import appeng.api.networking.IGridNode;
 import appeng.api.networking.IManagedGridNode;
 import appeng.api.util.AECableType;
-import appeng.helpers.InterfaceLogic;
-import appeng.me.helpers.BlockEntityNodeListener;
 import appeng.me.helpers.IGridConnectedBlockEntity;
 
 import rearth.oritech.block.blocks.addons.MachineAddonBlock;
 import rearth.oritech.block.entity.addons.AddonBlockEntity;
 import rearth.oritech.util.MachineAddonController;
 
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
 import com.java.beipuo.applied_oritech.machine.AddonConsumption;
+import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
 
 /**
@@ -37,28 +35,16 @@ import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
  * overridable hook called from here: AE2's logic classes call {@code setFlags} themselves from
  * their own constructors, so the flags have to be applied after the subclass fields exist.
  */
-public abstract class AOGridAddonBlockEntity extends AddonBlockEntity implements IGridConnectedBlockEntity {
+public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
+        implements IGridConnectedBlockEntity, MachinePushSource {
 
-    /**
-     * Adds a grid-changed callback on top of AE2's stock listener. {@link InterfaceLogic} needs it
-     * to re-plan its stock when the network changes, and AE2's own interface block entity installs
-     * an equivalent listener for exactly that reason.
-     */
-    private static final BlockEntityNodeListener<AOGridAddonBlockEntity> NODE_LISTENER =
-            new BlockEntityNodeListener<>() {
-                @Override
-                public void onGridChanged(AOGridAddonBlockEntity owner, IGridNode node) {
-                    owner.onGridChanged();
-                }
-            };
-
+    private final AOGridNodeHelper<AOGridAddonBlockEntity> grid;
     private final IManagedGridNode mainNode;
 
     protected AOGridAddonBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        this.mainNode = GridHelper.createManagedNode(this, NODE_LISTENER)
-                .setVisualRepresentation(state.getBlock())
-                .setTagName("ao_node");
+        this.grid = new AOGridNodeHelper<>(this, this::onGridChanged);
+        this.mainNode = grid.node();
     }
 
     /** Called when the grid this node belongs to changes. */
@@ -87,31 +73,31 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity implements
         super.clearRemoved();
         // AE2 requires create() to run in a ticking chunk, never during load. This mirrors
         // what AEBaseBlockEntity does via scheduleInit()/onReady().
-        GridHelper.onFirstTick(this, be -> be.mainNode.create(be.getLevel(), be.getBlockPos()));
+        grid.onClearRemoved();
     }
 
     @Override
     public void setRemoved() {
         super.setRemoved();
-        mainNode.destroy();
+        grid.onRemoved();
     }
 
     @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
-        mainNode.destroy();
+        grid.onRemoved();
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        mainNode.serialize(output);
+        grid.save(output);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        mainNode.deserialize(input);
+        grid.load(input);
     }
 
     // ---- Oritech machine attachment -------------------------------------------------------
@@ -166,6 +152,19 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity implements
         return true;
     }
 
+    @Override
+    @Nullable
+    public BlockPos controllerPos() {
+        return isAttachedToMachine() ? getControllerPos() : null;
+    }
+
+    /** Whether this block's own grid node is online; subclasses may apply stricter checks. */
+    @Override
+    public boolean isNetworkOnline() {
+        return getMainNode().isOnline();
+    }
+
+    @Override
     public boolean hasMachineEnergy(long cost) {
         var machine = getMachine();
         if (machine == null) return false;

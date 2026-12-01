@@ -1,0 +1,8 @@
+{
+  "multipart": [
+    { "when": { "core_used": "false" }, "apply": { "model": "applied_oritech:block/me_interface_core" } },
+    { "when": { "core_used": "true", "online": "true" }, "apply": { "model": "applied_oritech:block/core_badge/interface_on" } },
+    { "when": { "core_used": "true", "online": "false" }, "apply": { "model": "applied_oritech:block/core_badge/interface_off" } }
+  ]
+}
+

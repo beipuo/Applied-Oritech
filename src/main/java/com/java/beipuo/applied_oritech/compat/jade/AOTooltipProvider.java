@@ -13,6 +13,8 @@ import com.java.beipuo.applied_oritech.block.MEPatternProviderAddonBlock;
 import com.java.beipuo.applied_oritech.blockentity.AOGridAddonBlockEntity;
 import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderAddonBlockEntity;
 
+import com.java.beipuo.applied_oritech.block.core.MECoreBlock;
+import com.java.beipuo.applied_oritech.blockentity.core.MECoreBlockEntity;
 /** Registers our Oritech-based entities with AE2's existing Jade tooltip providers. */
 public final class AOTooltipProvider implements TooltipProvider {
     // Jade keys providers by ID, so AE2's IDs cannot be reused for a different host class.
@@ -32,7 +34,15 @@ public final class AOTooltipProvider implements TooltipProvider {
                 AOGridAddonBlockEntity.class, new GridNodeStateDataProvider());
         registration.addBlockEntityData(PATTERN_PROVIDER,
                 MEPatternProviderAddonBlockEntity.class, new PatternProviderDataProvider());
+        registration.addBlockEntityData(CORE_GRID_NODE_STATE,
+                MECoreBlockEntity.class, new GridNodeStateDataProvider());
+        registration.addBlockEntityData(CORE_AUTO_RETURN,
+                MECoreBlockEntity.class, new AutoReturnDataProvider());
     }
+    private static final Identifier CORE_GRID_NODE_STATE =
+            Identifier.fromNamespaceAndPath(Applied_oritech.MODID, "core_grid_node_state");
+    private static final Identifier CORE_AUTO_RETURN =
+            Identifier.fromNamespaceAndPath(Applied_oritech.MODID, "core_auto_return");
 
     @Override
     public void registerClient(ClientRegistration registration) {
@@ -43,5 +53,9 @@ public final class AOTooltipProvider implements TooltipProvider {
         registration.addBlockEntityBody(MEPatternProviderAddonBlockEntity.class,
                 MEPatternProviderAddonBlock.class, PATTERN_PROVIDER,
                 new PatternProviderDataProvider());
+        registration.addBlockEntityBody(MECoreBlockEntity.class,
+                MECoreBlock.class, CORE_GRID_NODE_STATE, new GridNodeStateDataProvider());
+        registration.addBlockEntityBody(MECoreBlockEntity.class,
+                MECoreBlock.class, CORE_AUTO_RETURN, new AutoReturnDataProvider());
     }
 }

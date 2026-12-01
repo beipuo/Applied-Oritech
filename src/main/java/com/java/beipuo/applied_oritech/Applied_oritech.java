@@ -37,6 +37,7 @@ public class Applied_oritech {
         AOContent.register(modEventBus);
         modEventBus.addListener(AOCapabilities::register);
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(com.java.beipuo.applied_oritech.block.core.MECoreTypes::onAddBlocks);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, AOConfig.SPEC);
     }
@@ -45,6 +46,9 @@ public class Applied_oritech {
         event.enqueueWork(() -> {
             Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
             Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
+            Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_PATTERN_CORE.get(), 1);
+            Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
+            Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
         });
     }
 }

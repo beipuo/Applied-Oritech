@@ -1,0 +1,8 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": { "particle": "applied_oritech:block/core_badge/interface_on", "badge": "applied_oritech:block/core_badge/interface_on" },
+  "elements": [
+    { "from": [-0.01, -0.01, -0.01], "to": [16.01, 16.01, 16.01], "shade": false, "light_emission": 15, "faces": { "north": { "uv": [0, 0, 16, 16], "texture": "#badge" }, "south": { "uv": [0, 0, 16, 16], "texture": "#badge" }, "east": { "uv": [0, 0, 16, 16], "texture": "#badge" }, "west": { "uv": [0, 0, 16, 16], "texture": "#badge" }, "up": { "uv": [0, 0, 16, 16], "texture": "#badge" }, "down": { "uv": [0, 0, 16, 16], "texture": "#badge" } } }
+  ]
+}
+

@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import appeng.api.AECapabilities;
@@ -17,6 +18,7 @@ import rearth.oritech.block.entity.addons.AddonBlockEntity;
 import rearth.oritech.util.MachineAddonController;
 
 import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderAddonBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.core.MECoreBlockEntity;
 import com.java.beipuo.applied_oritech.machine.OritechPatternInputStorage;
 import com.java.beipuo.applied_oritech.machine.OritechFluidStorage;
 import com.java.beipuo.applied_oritech.machine.OritechMachineMEStorage;
@@ -51,6 +53,19 @@ public final class AOCapabilities {
                 AOContent.ME_DOCK_ENTITY.get(),
                 (dock, context) -> dock);
 
+        // ME machine cores replace Oritech's MACHINE_CORE type with our own, so Oritech's own
+        // item/fluid/energy delegation no longer covers them and has to be re-registered here.
+        for (var coreType : meCoreTypes()) {
+            registerMeCore(event, coreType);
+        }
+
+        // Fallback: our core blocks are also added to Oritech's MACHINE_CORE type (MECoreTypes), so a
+        // lookup may resolve against that type. Only answer for our cores; plain Oritech cores get
+        // null, and NeoForge simply moves on to the next provider.
+        event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST,
+                rearth.oritech.init.BlockEntitiesContent.MACHINE_CORE.get(),
+                (BlockEntity be, Void context) -> be instanceof MECoreBlockEntity core ? core : null);
+
         // Every Oritech block entity is a candidate. Which of them can actually answer is decided
         // per-lookup by resolveControllerPos, so registering broadly costs nothing but saves us
         // hard-coding a list of machine types that changes with every Oritech release.
@@ -59,6 +74,26 @@ public final class AOCapabilities {
             if (!namespace.equals(ORITECH_NAMESPACE) && !namespace.equals(Applied_oritech.MODID)) continue;
             registerMachineStorage(event, entry.getValue());
         }
+    }
+
+    /** All ME core block entity types. Add new core types here. */
+    private static java.util.List<BlockEntityType<? extends MECoreBlockEntity>> meCoreTypes() {
+        var types = new java.util.ArrayList<BlockEntityType<? extends MECoreBlockEntity>>(java.util.List.of(
+                AOContent.ME_PATTERN_CORE_ENTITY.get(), AOContent.ME_INTERFACE_CORE_ENTITY.get()));
+        // Guarded so ExtendedAE classes are only loaded when the mod is present.
+        if (net.neoforged.fml.ModList.get().isLoaded("extendedae")) {
+            types.addAll(com.java.beipuo.applied_oritech.compat.extendedae.ExtendedAEContent.coreEntityTypes());
+        }
+        return types;
+    }
+
+    private static <BE extends MECoreBlockEntity> void registerMeCore(RegisterCapabilitiesEvent event,
+            BlockEntityType<BE> type) {
+        // Once the multiblock is formed, the core exposes a grid node on all six sides.
+        event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST, type, (core, context) -> core);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, type, (core, side) -> core.getItemLookup(side));
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, type, (core, side) -> core.getFluidLookup(side));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, type, (core, side) -> core.getEnergyLookup(side));
     }
 
     public static java.util.List<BlockEntityType<?>> oritechBlockEntityTypes() {
