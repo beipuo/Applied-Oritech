@@ -123,7 +123,52 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
         return candidate.compareTo(current) < 0;
     }
 
-    public void tickServer() {
+    // ---- visual ONLINE state ---------------------------------------------------------------
+    //
+    // No block ticker. Transitions are driven by node state callbacks (power, channel, grid boot)
+    // and attachment changes; the grid tick re-checks periodically for changes without a callback
+    // (e.g. the machine's chunk unloading). The node always sits in some grid once created, so the
+    // grid tick runs even while the dock is unpowered or disconnected.
+
+    @Override
+    protected appeng.api.networking.ticking.TickRateModulation onGridTick() {
+        updateOnlineState();
+        return appeng.api.networking.ticking.TickRateModulation.IDLE;
+    }
+
+    @Override
+    public void onMainNodeStateChanged(appeng.api.networking.IGridNodeListener.State reason) {
+        scheduleOnlineUpdate();
+    }
+
+    @Override
+    public void setControllerPos(BlockPos pos) {
+        super.setControllerPos(pos);
+        if (level != null && !level.isClientSide()) {
+            scheduleOnlineUpdate();
+            alertGridTicker();
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void setBlockState(BlockState state) {
+        var old = getBlockState();
+        super.setBlockState(state);
+        var used = rearth.oritech.block.blocks.addons.MachineAddonBlock.ADDON_USED;
+        if (level != null && !level.isClientSide() && old.hasProperty(used) && state.hasProperty(used)
+                && old.getValue(used) != state.getValue(used)) {
+            scheduleOnlineUpdate();
+            alertGridTicker();
+        }
+    }
+
+    /** Deferred: callers may be inside a block-state write or a grid callback. */
+    private void scheduleOnlineUpdate() {
+        com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicking.defer(this, this::updateOnlineState);
+    }
+
+    private void updateOnlineState() {
         if (level == null || level.isClientSide() || isRemoved()) return;
         var node = getMainNode().getNode();
         var online = getMachine() != null && node != null && node.isOnline();

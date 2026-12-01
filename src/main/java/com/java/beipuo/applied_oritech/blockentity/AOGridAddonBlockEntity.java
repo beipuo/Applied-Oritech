@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import appeng.api.networking.IManagedGridNode;
+import appeng.api.networking.ticking.IGridTickable;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.util.AECableType;
 import appeng.me.helpers.IGridConnectedBlockEntity;
 
@@ -18,6 +20,8 @@ import rearth.oritech.block.entity.addons.AddonBlockEntity;
 import rearth.oritech.util.MachineAddonController;
 
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicking;
 import com.java.beipuo.applied_oritech.machine.AddonConsumption;
 import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
@@ -45,10 +49,26 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
         super(type, pos, state);
         this.grid = new AOGridNodeHelper<>(this, this::onGridChanged);
         this.mainNode = grid.node();
+        // Merged with an AE2 logic ticker added later on the same node; see AOGridTicker.
+        mainNode.addService(IGridTickable.class, new AOGridTicker(this::onGridTick));
     }
 
     /** Called when the grid this node belongs to changes. */
     protected void onGridChanged() {
+    }
+
+    /**
+     * Periodic work scheduled by AE2's tick manager (rate {@value AOGridTicker#MIN_RATE} to
+     * {@value AOGridTicker#MAX_RATE} ticks, or slower when combined with a logic ticker). Runs
+     * whenever the node exists, also on a single-node grid that is not powered.
+     */
+    protected TickRateModulation onGridTick() {
+        return TickRateModulation.IDLE;
+    }
+
+    /** Wakes this block's grid ticker so pending work runs now. */
+    protected final void alertGridTicker() {
+        AOGridTicking.alert(mainNode);
     }
 
     @Override

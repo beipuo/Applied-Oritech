@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 
 import com.java.beipuo.applied_oritech.AOConfig;
@@ -64,29 +65,36 @@ public final class PatternPushBehavior {
         }
     }
 
-    /** Item/fluid moving work runs every {@value #WORK_INTERVAL} ticks, staggered by position. */
-    private static final int WORK_INTERVAL = 5;
-    private boolean isWorkTick() {
-        var be = host.getBlockEntity();
-        var level = be.getLevel();
-        return level != null
-                && Math.floorMod(level.getGameTime() + be.getBlockPos().asLong(), WORK_INTERVAL) == 0;
-    }    public void serverTick() {
-        if (!patternsInitialised) {
-            patternsInitialised = true;
-            // AE2's own block does this in onReady(); we have no such hook.
-            logic().updatePatterns();
-        }
-
-        if (!autoReturn || !isWorkTick() || !host.isNetworkOnline()) return;
-
-        var link = host.getMachineLink();
-        if (link != null) returnOutputs(link);
+    /**
+     * Decodes the stored patterns once. AE2's own block does this in {@code onReady()}; hosts call
+     * this from their equivalent hook (first block tick for addons, node creation for cores) and the
+     * grid tick calls it again as a safety net. Cheap after the first call.
+     */
+    public void ensurePatternsInitialised() {
+        if (patternsInitialised) return;
+        patternsInitialised = true;
+        logic().updatePatterns();
     }
 
-    private void returnOutputs(OritechMachineLink link) {
+    /**
+     * Output sweep, run from the host's AE2 grid ticker.
+     *
+     * @return {@code IDLE} when auto return is off, offline or unattached; {@code FASTER} when
+     *         something moved; {@code SLOWER} otherwise
+     */
+    public TickRateModulation tick() {
+        ensurePatternsInitialised();
+
+        if (!autoReturn || !host.isNetworkOnline()) return TickRateModulation.IDLE;
+
+        var link = host.getMachineLink();
+        if (link == null) return TickRateModulation.IDLE;
+        return returnOutputs(link) ? TickRateModulation.FASTER : TickRateModulation.SLOWER;
+    }
+
+    private boolean returnOutputs(OritechMachineLink link) {
         var returns = logic().getReturnInv();
-        OritechOutputTransfer.sweep(link,
+        return OritechOutputTransfer.sweep(link,
                 (key, amount, mode) -> returns.insert(key, amount, mode, actionSource),
                 () -> host.hasMachineEnergy(AOConfig.rfPerTransfer()),
                 () -> host.spendMachineEnergy(AOConfig.rfPerTransfer()));

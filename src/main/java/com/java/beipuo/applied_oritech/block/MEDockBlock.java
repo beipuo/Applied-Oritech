@@ -38,16 +38,6 @@ public class MEDockBlock extends AOGridAddonBlock {
         builder.add(ONLINE);
     }
 
-    @Nullable
-    @Override
-    public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
-            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
-        if (level.isClientSide()) return null;
-        return (tickLevel, pos, tickState, entity) -> {
-            if (entity instanceof MEDockBlockEntity dock) dock.tickServer();
-        };
-    }
-
     /** Oritech consults this reflectively; overriding {@link #newBlockEntity} makes it unused. */
     @Override
     public @NotNull Class<? extends BlockEntity> getBlockEntityType() {

@@ -125,7 +125,14 @@ public class MEPatternCoreBlockEntity extends MECoreBlockEntity
 
     @Override
     public void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        super.onMainNodeStateChanged(reason);
         logic.onMainNodeStateChanged();
+    }
+
+    /** AE2's own provider decodes its patterns in onReady() too. */
+    @Override
+    protected void onReady() {
+        behavior.ensurePatternsInitialised();
     }
 
     // ---- auto return -----------------------------------------------------------------------
@@ -137,13 +144,15 @@ public class MEPatternCoreBlockEntity extends MECoreBlockEntity
 
     @Override
     public boolean toggleAutoReturn() {
-        return behavior.toggleAutoReturn();
+        var enabled = behavior.toggleAutoReturn();
+        alertGridTicker();
+        return enabled;
     }
 
     @Override
-    public void serverTick() {
-        super.serverTick();
-        behavior.serverTick();
+    protected appeng.api.networking.ticking.TickRateModulation onGridTick() {
+        super.onGridTick();
+        return behavior.tick();
     }
 
     // ---- naming / terminal group -----------------------------------------------------------

@@ -11,6 +11,7 @@ import appeng.api.config.Actionable;
 import appeng.api.config.Settings;
 import appeng.api.networking.IManagedGridNode;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.stacks.GenericStack;
 import appeng.api.storage.MEStorage;
 import appeng.api.storage.StorageHelper;
@@ -59,21 +60,28 @@ public final class InterfaceBehavior {
         return host.getBlockEntity().getBlockState().getBlock().getName();
     }
 
-    /** Item/fluid moving work runs every {@value #WORK_INTERVAL} ticks, staggered by position. */
-    private static final int WORK_INTERVAL = 5;
-    private boolean isWorkTick() {
-        var be = host.getBlockEntity();
-        var level = be.getLevel();
-        return level != null
-                && Math.floorMod(level.getGameTime() + be.getBlockPos().asLong(), WORK_INTERVAL) == 0;
-    }    public void serverTick() {
-        if (!isWorkTick() || !host.isNetworkOnline()) return;
+    /**
+     * One unit of transfer work, run from the host's AE2 grid ticker.
+     *
+     * @return {@code IDLE} when offline, unattached or there is nothing that could be moved;
+     *         {@code FASTER} when something moved; {@code SLOWER} otherwise
+     */
+    public TickRateModulation tick() {
+        if (!host.isNetworkOnline()) return TickRateModulation.IDLE;
 
         var link = host.getMachineLink();
-        if (link == null) return;
-        if (autoReturn) returnOutputs(link);
-        if (!link.hasInputs() && !link.hasFluids()) return;
+        if (link == null) return TickRateModulation.IDLE;
+        var canStock = link.hasInputs() || link.hasFluids();
+        if (!autoReturn && !canStock) return TickRateModulation.IDLE;
 
+        var moved = autoReturn && returnOutputs(link);
+        if (canStock) moved |= stockMachine(link);
+        return moved ? TickRateModulation.FASTER : TickRateModulation.SLOWER;
+    }
+
+    /** Pushes the stocked buffer into the machine. @return true when anything was inserted */
+    private boolean stockMachine(OritechMachineLink link) {
+        var moved = false;
         var logic = logic();
         var stocked = logic.getStorage();
         MEStorage machine = new OritechMachineStorage(link, machineName());
@@ -103,18 +111,22 @@ public final class InterfaceBehavior {
             if (taken <= 0) continue;
 
             var inserted = machine.insert(key, taken, Actionable.MODULATE, actionSource);
-            if (inserted > 0) host.spendMachineEnergy(AOConfig.rfPerTransfer());
+            if (inserted > 0) {
+                host.spendMachineEnergy(AOConfig.rfPerTransfer());
+                moved = true;
+            }
             if (inserted < taken) {
                 // Return the remainder to the buffer rather than dropping it on the floor.
                 stocked.setStack(slot, new GenericStack(key, entry.amount() - inserted));
             }
         }
+        return moved;
     }
 
-    private void returnOutputs(OritechMachineLink link) {
+    private boolean returnOutputs(OritechMachineLink link) {
         var grid = node.getGrid();
-        if (grid == null) return;
-        OritechOutputTransfer.sweep(link,
+        if (grid == null) return false;
+        return OritechOutputTransfer.sweep(link,
                 (key, amount, mode) -> StorageHelper.poweredInsert(
                         grid.getEnergyService(), grid.getStorageService().getInventory(), key, amount, actionSource, mode),
                 () -> host.hasMachineEnergy(AOConfig.rfPerTransfer()),

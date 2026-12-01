@@ -113,12 +113,20 @@ public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
 
     @Override
     public boolean toggleAutoReturn() {
-        return behavior.toggleAutoReturn();
+        var enabled = behavior.toggleAutoReturn();
+        alertGridTicker();
+        return enabled;
+    }
+
+    /** One-time pattern decode; must happen even before the upgrade reaches the dock's grid. */
+    @Override
+    protected void onServerTick() {
+        behavior.ensurePatternsInitialised();
     }
 
     @Override
-    protected void onServerTick() {
-        behavior.serverTick();
+    protected appeng.api.networking.ticking.TickRateModulation onGridTick() {
+        return behavior.tick();
     }
 
     // ---- naming ----------------------------------------------------------------------------

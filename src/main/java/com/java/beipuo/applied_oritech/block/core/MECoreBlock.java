@@ -14,7 +14,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import appeng.items.tools.NetworkToolItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -124,16 +123,6 @@ public class MECoreBlock extends MachineCoreBlock {
     @Override
     public net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
         return net.minecraft.world.level.block.RenderShape.MODEL;
-    }
-
-    @Nullable
-    @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
-            BlockEntityType<T> type) {
-        if (level.isClientSide()) return null;
-        return (tickLevel, pos, tickState, blockEntity) -> {
-            if (blockEntity instanceof MECoreBlockEntity core) core.serverTick();
-        };
     }
 
     @Nullable

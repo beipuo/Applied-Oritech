@@ -19,6 +19,7 @@ import appeng.api.inventories.ISegmentedInventory;
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.util.AECableType;
 import appeng.helpers.InterfaceLogic;
 
@@ -103,8 +104,8 @@ public class MEInterfaceAddonBlockEntity extends MEAddonBlockEntity
     // ---- stocking the machine --------------------------------------------------------------
 
     @Override
-    protected void onServerTick() {
-        behavior.serverTick();
+    protected TickRateModulation onGridTick() {
+        return behavior.tick();
     }
 
     @Override
@@ -114,7 +115,9 @@ public class MEInterfaceAddonBlockEntity extends MEAddonBlockEntity
 
     @Override
     public boolean toggleAutoReturn() {
-        return behavior.toggleAutoReturn();
+        var enabled = behavior.toggleAutoReturn();
+        alertGridTicker();
+        return enabled;
     }
 
     @Override

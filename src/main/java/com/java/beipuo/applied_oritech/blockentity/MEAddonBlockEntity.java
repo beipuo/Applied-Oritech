@@ -148,14 +148,22 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
 
     // ---- ticking ---------------------------------------------------------------------------
 
-    /** Driven by the block's ticker; server side only. */
+    /**
+     * Driven by the block's ticker; server side only.
+     *
+     * <p>Stays a block tick on purpose: {@link #syncDockConnection()} is what puts the upgrade onto
+     * the dock's grid in the first place, so it must run while the upgrade is off-grid, and a dock
+     * appearing or disappearing gives the upgrade no AE2 callback. Transfer work runs in
+     * {@link #onGridTick()} instead.
+     */
     public final void tickServer() {
         syncDockConnection();
         onServerTick();
     }
 
-    /** Per-tick work for the concrete upgrade. */
-    protected abstract void onServerTick();
+    /** Cheap per-tick work that must not wait for the grid (e.g. one-time initialisation). */
+    protected void onServerTick() {
+    }
 
     /**
      * Contents that must not be destroyed when the block breaks — encoded patterns, stocked items,
@@ -181,6 +189,7 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
         invalidateDockCache();
         if (level != null && !level.isClientSide()) {
             syncDockConnection();
+            alertGridTicker();
         }
     }
 }

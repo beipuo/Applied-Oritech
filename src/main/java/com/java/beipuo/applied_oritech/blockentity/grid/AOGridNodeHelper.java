@@ -66,7 +66,16 @@ public final class AOGridNodeHelper<H extends BlockEntity & IGridConnectedBlockE
 
     /** Call from {@code clearRemoved}. AE2 requires create() in a ticking chunk, never during load. */
     public void onClearRemoved() {
-        GridHelper.onFirstTick(host, be -> node.create(be.getLevel(), be.getBlockPos()));
+        onClearRemoved(() -> {
+        });
+    }
+
+    /** As {@link #onClearRemoved()}, then runs {@code onReady} once the node exists. */
+    public void onClearRemoved(Runnable onReady) {
+        GridHelper.onFirstTick(host, be -> {
+            node.create(be.getLevel(), be.getBlockPos());
+            onReady.run();
+        });
     }
 
     /** Call from {@code setRemoved} and {@code onChunkUnloaded}. */

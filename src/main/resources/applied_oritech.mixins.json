@@ -9,7 +9,9 @@
     "ExtendedAERenamerMixin",
     "AutoReturnMenuMixin",
     "BlockEntityTypeFieldAccessor",
-    "PatternProviderLogicMixin"
+    "PatternProviderLogicMixin",
+    "ManagedGridNodeMixin",
+    "TickManagerServiceMixin"
   ],
   "client": [
     "AutoReturnScreenMixin"

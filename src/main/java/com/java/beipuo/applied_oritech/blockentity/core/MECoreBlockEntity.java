@@ -22,13 +22,18 @@ import net.minecraft.nbt.CompoundTag;
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.IInWorldGridNodeHost;
+import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.IManagedGridNode;
+import appeng.api.networking.ticking.IGridTickable;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.util.AECableType;
 import appeng.me.helpers.IGridConnectedBlockEntity;
 
 import com.java.beipuo.applied_oritech.block.core.MECoreBlock;
 import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicking;
 import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
 
@@ -54,10 +59,21 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
         this.grid = new AOGridNodeHelper<>(this, new ItemStack(state.getBlock()),
                 EnumSet.of(GridFlags.REQUIRE_CHANNEL), this::onGridChanged).inWorld(true);
         grid.setExposedSides(exposedSides());
+        // Merged with the AE2 logic ticker the subclass adds; see AOGridTicker.
+        getMainNode().addService(IGridTickable.class, new AOGridTicker(this::onGridTick));
     }
 
     /** Called when the grid this node belongs to changes. */
     protected void onGridChanged() {
+    }
+
+    /** Called once after the grid node has been created (AE2's {@code onReady} equivalent). */
+    protected void onReady() {
+    }
+
+    /** Wakes this core's grid ticker so pending work runs now. */
+    protected final void alertGridTicker() {
+        AOGridTicking.alert(getMainNode());
     }
 
     /**
@@ -66,8 +82,37 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
      */
     public abstract void openMEMenu(net.minecraft.world.entity.player.Player player);
 
-    /** Server-side tick, driven by {@link MECoreBlock#getTicker}. */
-    public void serverTick() {
+    /**
+     * Periodic work scheduled by AE2's tick manager. Cores have no block ticker: the node exists
+     * (on at least a single-node grid) for as long as the block is loaded, so this always runs.
+     * Subclasses call super and return their transfer result.
+     */
+    protected TickRateModulation onGridTick() {
+        updateOnlineState();
+        return TickRateModulation.IDLE;
+    }
+
+    /** Visual status reacts to power, channel and grid changes without waiting for a grid tick. */
+    @Override
+    public void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        scheduleOnlineUpdate();
+    }
+
+    @Override
+    public void setControllerPos(BlockPos pos) {
+        super.setControllerPos(pos);
+        if (level != null && !level.isClientSide()) {
+            scheduleOnlineUpdate();
+            alertGridTicker();
+        }
+    }
+
+    /** Deferred: callers may be inside a block-state write or a grid callback. */
+    protected final void scheduleOnlineUpdate() {
+        AOGridTicking.defer(this, this::updateOnlineState);
+    }
+
+    private void updateOnlineState() {
         if (level == null || level.isClientSide() || isRemoved()) return;
         var node = getMainNode().getNode();
         // Same visual-status check as MEDockBlockEntity: power and channels, no boot flicker.
@@ -136,6 +181,8 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
         resetCaches();
         grid.setExposedSides(exposedSides());
         setChanged();
+        scheduleOnlineUpdate();
+        alertGridTicker();
     }
 
     // ---- AE2 node ---------------------------------------------------------------------------
@@ -164,7 +211,7 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
     @Override
     public void clearRemoved() {
         super.clearRemoved();
-        grid.onClearRemoved();
+        grid.onClearRemoved(this::onReady);
         grid.setExposedSides(exposedSides());
     }
 
