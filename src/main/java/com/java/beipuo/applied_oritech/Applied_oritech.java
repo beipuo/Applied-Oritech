@@ -47,7 +47,6 @@ public class Applied_oritech {
         event.enqueueWork(() -> {
             Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
             Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
-            Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_PATTERN_CORE.get(), 1);
             Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
             Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
         });
