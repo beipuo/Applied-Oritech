@@ -64,14 +64,21 @@ public final class PatternPushBehavior {
         }
     }
 
-    public void serverTick() {
+    /** Item/fluid moving work runs every {@value #WORK_INTERVAL} ticks, staggered by position. */
+    private static final int WORK_INTERVAL = 5;
+    private boolean isWorkTick() {
+        var be = host.getBlockEntity();
+        var level = be.getLevel();
+        return level != null
+                && Math.floorMod(level.getGameTime() + be.getBlockPos().asLong(), WORK_INTERVAL) == 0;
+    }    public void serverTick() {
         if (!patternsInitialised) {
             patternsInitialised = true;
             // AE2's own block does this in onReady(); we have no such hook.
             logic().updatePatterns();
         }
 
-        if (!autoReturn || !host.isNetworkOnline()) return;
+        if (!autoReturn || !isWorkTick() || !host.isNetworkOnline()) return;
 
         var link = host.getMachineLink();
         if (link != null) returnOutputs(link);

@@ -59,8 +59,15 @@ public final class InterfaceBehavior {
         return host.getBlockEntity().getBlockState().getBlock().getName();
     }
 
-    public void serverTick() {
-        if (!host.isNetworkOnline()) return;
+    /** Item/fluid moving work runs every {@value #WORK_INTERVAL} ticks, staggered by position. */
+    private static final int WORK_INTERVAL = 5;
+    private boolean isWorkTick() {
+        var be = host.getBlockEntity();
+        var level = be.getLevel();
+        return level != null
+                && Math.floorMod(level.getGameTime() + be.getBlockPos().asLong(), WORK_INTERVAL) == 0;
+    }    public void serverTick() {
+        if (!isWorkTick() || !host.isNetworkOnline()) return;
 
         var link = host.getMachineLink();
         if (link == null) return;
