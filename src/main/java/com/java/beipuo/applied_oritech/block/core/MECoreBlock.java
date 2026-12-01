@@ -36,7 +36,7 @@ public class MECoreBlock extends MachineCoreBlock {
     private final Supplier<? extends BlockEntityType<?>> blockEntityType;
 
     public MECoreBlock(Properties properties, Supplier<? extends BlockEntityType<?>> blockEntityType) {
-        super(properties, 3.0F);
+        super(properties, 5.0F);
         this.blockEntityType = blockEntityType;
         registerDefaultState(defaultBlockState().setValue(ONLINE, false));
     }

@@ -3,7 +3,7 @@
   "category": "misc",
   "pattern": ["A", "B"],
   "key": {
-    "A": { "item": "oritech:machine_core_3" },
+    "A": { "item": "oritech:machine_core_5" },
     "B": { "item": "ae2:interface" }
   },
   "result": { "id": "applied_oritech:me_interface_core", "count": 1 }

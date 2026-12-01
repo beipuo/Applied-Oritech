@@ -10,7 +10,7 @@ item_ids:
   - applied_oritech:me_extended_interface_core
 ---
 # ME 机器核心
-ME 机器核心可替代 Oritech 多方块机器中的机器核心。其核心品质与强化机器核心相同，同时为所属机器充当 ME 样板供应器或 ME 接口，无需 ME 扩展坞。
+ME 机器核心可替代 Oritech 多方块机器中的机器核心。其核心品质与精良机器核心相同，同时为所属机器充当 ME 样板供应器或 ME 接口，无需 ME 扩展坞。
 ## ME 样板核心
 <ItemImage id="applied_oritech:me_pattern_core" scale="4" />
 功能与 ME 样板供应器插件相同：放入处理样板后，网络即可调用机器自动合成，原料送入机器输入槽。

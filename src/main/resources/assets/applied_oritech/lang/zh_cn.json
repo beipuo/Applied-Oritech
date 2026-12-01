@@ -21,7 +21,7 @@
   "block.applied_oritech.me_interface_core": "ME接口核心",
   "block.applied_oritech.me_extended_pattern_core": "ME扩展样板核心",
   "block.applied_oritech.me_extended_interface_core": "ME扩展接口核心",
-  "tooltip.applied_oritech.me_core": "作为机器核心使用（品质等同强化机器核心），暴露面可连接 ME 线缆并右键打开界面",
+  "tooltip.applied_oritech.me_core": "作为可以连接AE的机器核心使",
   "tooltip.applied_oritech.me_dock": "将机器的 ME 插件接入网络。",
   "tooltip.applied_oritech.me_pattern_provider_addon": "ME 样板供应器的 Oritech 机器插件版本。",
   "tooltip.applied_oritech.me_interface_addon": "ME 接口的 Oritech 机器插件版本。",
