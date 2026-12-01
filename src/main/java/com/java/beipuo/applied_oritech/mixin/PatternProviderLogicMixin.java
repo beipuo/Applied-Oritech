@@ -5,8 +5,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,10 +34,11 @@ public abstract class PatternProviderLogicMixin {
     }
 
     /** A neighbouring molecular assembler must not steal pushes meant for the machine. */
-    @Redirect(method = "pushPattern", at = @At(value = "INVOKE",
+    @WrapOperation(method = "pushPattern", at = @At(value = "INVOKE",
             target = "Lappeng/api/implementations/blockentities/ICraftingMachine;of(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lappeng/api/implementations/blockentities/ICraftingMachine;"))
-    private ICraftingMachine appliedOritech$skipAdjacentMachine(Level level, BlockPos pos, Direction side) {
+    private ICraftingMachine appliedOritech$skipAdjacentMachine(Level level, BlockPos pos, Direction side,
+            Operation<ICraftingMachine> original) {
         if (host instanceof DirectPatternTargetHost) return null;
-        return ICraftingMachine.of(level, pos, side);
+        return original.call(level, pos, side);
     }
 }
