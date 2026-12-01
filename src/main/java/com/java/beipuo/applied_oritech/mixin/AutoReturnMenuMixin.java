@@ -12,8 +12,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 
-import com.java.beipuo.applied_oritech.blockentity.MEInterfaceAddonBlockEntity;
-import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderAddonBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.behavior.AutoReturnHost;
 import com.java.beipuo.applied_oritech.menu.AutoReturnMenu;
 
 @Mixin(AEBaseMenu.class)
@@ -53,21 +52,18 @@ public abstract class AutoReturnMenuMixin extends AbstractContainerMenu implemen
             }
         });
         registerClientAction("applied_oritech:toggle_auto_return", () -> {
-            if (getTarget() instanceof MEInterfaceAddonBlockEntity addon) addon.toggleAutoReturn();
-            else if (getTarget() instanceof MEPatternProviderAddonBlockEntity addon) addon.toggleAutoReturn();
+            if (getTarget() instanceof AutoReturnHost host) host.toggleAutoReturn();
         });
     }
 
     @Override
     public boolean appliedOritech$hasAutoReturn() {
-        return getTarget() instanceof MEInterfaceAddonBlockEntity
-                || getTarget() instanceof MEPatternProviderAddonBlockEntity;
+        return getTarget() instanceof AutoReturnHost;
     }
 
     @Unique
     private boolean appliedOritech$readAutoReturn() {
-        if (getTarget() instanceof MEInterfaceAddonBlockEntity addon) return addon.isAutoReturn();
-        return getTarget() instanceof MEPatternProviderAddonBlockEntity addon && addon.isAutoReturn();
+        return getTarget() instanceof AutoReturnHost host && host.isAutoReturn();
     }
 
     @Override

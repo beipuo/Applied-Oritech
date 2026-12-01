@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -26,6 +27,15 @@ import com.java.beipuo.applied_oritech.block.MEPatternProviderUpgradeBlock;
 import com.java.beipuo.applied_oritech.blockentity.MEDockBlockEntity;
 import com.java.beipuo.applied_oritech.blockentity.MEInterfaceUpgradeBlockEntity;
 import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderUpgradeBlockEntity;
+import com.java.beipuo.applied_oritech.block.MEInterfaceAddonBlock;
+import com.java.beipuo.applied_oritech.block.MEPatternProviderAddonBlock;
+import com.java.beipuo.applied_oritech.block.core.MECoreBlock;
+import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
+import com.java.beipuo.applied_oritech.blockentity.MEDockBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.core.MEInterfaceCoreBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.core.MEPatternCoreBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.MEInterfaceAddonBlockEntity;
+import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderAddonBlockEntity;
 import com.java.beipuo.applied_oritech.compat.extendedae.ExtendedAEContent;
 
 /** Every block, item, block entity type and creative tab this mod registers. */
@@ -51,7 +61,26 @@ public final class AOContent {
             BLOCKS.register("me_interface_addon",
                     () -> new MEInterfaceUpgradeBlock(machineAddonProperties()));
 
+    public static final DeferredBlock<MECoreBlock> ME_PATTERN_CORE_BLOCK =
+            BLOCKS.register("me_pattern_core",
+                    () -> new MECoreBlock(AOContent.machineCoreProperties(), () -> AOContent.ME_PATTERN_CORE_ENTITY.get()));
+
+    public static final DeferredBlock<MECoreBlock> ME_INTERFACE_CORE_BLOCK =
+            BLOCKS.register("me_interface_core",
+                    () -> new MECoreBlock(AOContent.machineCoreProperties(), () -> AOContent.ME_INTERFACE_CORE_ENTITY.get()));
+
+    static {
+        MECoreTypes.CORE_BLOCKS.add(ME_PATTERN_CORE_BLOCK);
+        MECoreTypes.CORE_BLOCKS.add(ME_INTERFACE_CORE_BLOCK);
+    }
+
     // ---- items ----------------------------------------------------------------------------
+    public static final DeferredItem<BlockItem> ME_PATTERN_CORE =
+            ITEMS.register("me_pattern_core", () -> new com.java.beipuo.applied_oritech.item.MECoreBlockItem(
+                    ME_PATTERN_CORE_BLOCK.get(), new net.minecraft.world.item.Item.Properties()));
+    public static final DeferredItem<BlockItem> ME_INTERFACE_CORE =
+            ITEMS.register("me_interface_core", () -> new com.java.beipuo.applied_oritech.item.MECoreBlockItem(
+                    ME_INTERFACE_CORE_BLOCK.get(), new net.minecraft.world.item.Item.Properties()));
 
     public static final DeferredItem<BlockItem> ME_DOCK =
             ITEMS.registerSimpleBlockItem("me_dock", ME_DOCK_BLOCK);
@@ -71,6 +100,11 @@ public final class AOContent {
             blockEntity("me_interface_addon", MEInterfaceUpgradeBlockEntity::new,
                     ME_INTERFACE_UPGRADE_BLOCK);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEPatternCoreBlockEntity>> ME_PATTERN_CORE_ENTITY =
+            blockEntity("me_pattern_core", MEPatternCoreBlockEntity::new, ME_PATTERN_CORE_BLOCK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEInterfaceCoreBlockEntity>> ME_INTERFACE_CORE_ENTITY =
+            blockEntity("me_interface_core", MEInterfaceCoreBlockEntity::new, ME_INTERFACE_CORE_BLOCK);
+
     // ---- creative tab ---------------------------------------------------------------------
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register(
@@ -82,6 +116,8 @@ public final class AOContent {
                         output.accept(ME_DOCK.get());
                         output.accept(ME_PATTERN_PROVIDER_UPGRADE.get());
                         output.accept(ME_INTERFACE_UPGRADE.get());
+                        output.accept(ME_PATTERN_CORE.get());
+                        output.accept(ME_INTERFACE_CORE.get());
                         if (ModList.get().isLoaded("extendedae")) {
                             ExtendedAEContent.addCreativeItems(output);
                         }
@@ -114,6 +150,11 @@ public final class AOContent {
                 .strength(2.0F)
                 .requiresCorrectToolForDrops()
                 .sound(SoundType.METAL);
+    }
+
+    /** Same as Oritech's machine cores: a full copy of iron block, without occlusion. */
+    public static BlockBehaviour.Properties machineCoreProperties() {
+        return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion();
     }
 
     public static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> blockEntity(

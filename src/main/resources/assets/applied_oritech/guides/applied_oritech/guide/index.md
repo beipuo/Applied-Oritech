@@ -58,6 +58,8 @@ The setting is saved per addon. Its initial value comes from the common configur
 
 Automatic return collects the machine's output resources, not arbitrary input contents. Transfers require an online ME network, available storage space and any machine energy required by the configuration. Disable it when another system should handle the outputs.
 
+## ME Machine Cores
+Cores that combine a machine core with a pattern provider or interface are described in [ME Machine Cores](me_cores.md).
 ## Troubleshooting
 
 - **Not attached to a machine:** check the machine's addon positions and detection, or place the addon against the machine's connected dock.

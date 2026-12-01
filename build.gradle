@@ -110,6 +110,9 @@ neoForge {
         }
     }
 
+    // Put Minecraft/NeoForge on the test classpath so tests can call pure static helpers.
+    addModdingDependenciesTo(sourceSets.test)
+
     mods {
         // define mod <-> source bindings
         // these are used to tell the game which sources are for which mod

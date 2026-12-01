@@ -13,6 +13,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import com.java.beipuo.applied_oritech.AOContent;
+import com.java.beipuo.applied_oritech.block.core.MECoreBlock;
+import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
+import com.java.beipuo.applied_oritech.blockentity.core.MECoreBlockEntity;
 
 /** Loaded only after the caller has confirmed that ExtendedAE is installed. */
 public final class ExtendedAEContent {
@@ -35,7 +38,37 @@ public final class ExtendedAEContent {
             INTERFACE_ENTITY = AOContent.blockEntity("me_extended_interface_addon",
                     MEExtendedInterfaceAddonBlockEntity::new, INTERFACE_BLOCK);
 
+    public static final DeferredBlock<MECoreBlock> PATTERN_CORE_BLOCK =
+            AOContent.BLOCKS.register("me_extended_pattern_core",
+                    () -> new MECoreBlock(AOContent.machineCoreProperties(), () -> ExtendedAEContent.PATTERN_CORE_ENTITY.get()));
+    public static final DeferredBlock<MECoreBlock> INTERFACE_CORE_BLOCK =
+            AOContent.BLOCKS.register("me_extended_interface_core",
+                    () -> new MECoreBlock(AOContent.machineCoreProperties(), () -> ExtendedAEContent.INTERFACE_CORE_ENTITY.get()));
+    static {
+        MECoreTypes.CORE_BLOCKS.add(PATTERN_CORE_BLOCK);
+        MECoreTypes.CORE_BLOCKS.add(INTERFACE_CORE_BLOCK);
+    }
+    public static final DeferredItem<BlockItem> PATTERN_CORE =
+            AOContent.ITEMS.register("me_extended_pattern_core", () ->
+                    new com.java.beipuo.applied_oritech.item.MECoreBlockItem(PATTERN_CORE_BLOCK.get(), new net.minecraft.world.item.Item.Properties()));
+    public static final DeferredItem<BlockItem> INTERFACE_CORE =
+            AOContent.ITEMS.register("me_extended_interface_core", () ->
+                    new com.java.beipuo.applied_oritech.item.MECoreBlockItem(INTERFACE_CORE_BLOCK.get(), new net.minecraft.world.item.Item.Properties()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEExtendedPatternCoreBlockEntity>>
+            PATTERN_CORE_ENTITY = AOContent.blockEntity("me_extended_pattern_core",
+                    MEExtendedPatternCoreBlockEntity::new, PATTERN_CORE_BLOCK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEExtendedInterfaceCoreBlockEntity>>
+            INTERFACE_CORE_ENTITY = AOContent.blockEntity("me_extended_interface_core",
+                    MEExtendedInterfaceCoreBlockEntity::new, INTERFACE_CORE_BLOCK);
     private ExtendedAEContent() {
+    }
+    /** ExtendedAE core block entity types, for capability registration. */
+    public static java.util.List<BlockEntityType<? extends MECoreBlockEntity>> coreEntityTypes() {
+        return java.util.List.of(PATTERN_CORE_ENTITY.get(), INTERFACE_CORE_ENTITY.get());
+    }
+
+    public static java.util.List<java.util.function.Supplier<BlockEntityType<?>>> coreEntityTypeSuppliers() {
+        return java.util.List.of(() -> PATTERN_CORE_ENTITY.get(), () -> INTERFACE_CORE_ENTITY.get());
     }
 
     public static void register(IEventBus bus) {
@@ -47,6 +80,8 @@ public final class ExtendedAEContent {
         event.enqueueWork(() -> {
             Upgrades.add(AEItems.CRAFTING_CARD, INTERFACE.get(), 1);
             Upgrades.add(AEItems.FUZZY_CARD, INTERFACE.get(), 1);
+            Upgrades.add(AEItems.CRAFTING_CARD, INTERFACE_CORE.get(), 1);
+            Upgrades.add(AEItems.FUZZY_CARD, INTERFACE_CORE.get(), 1);
         });
     }
 
@@ -57,5 +92,7 @@ public final class ExtendedAEContent {
     public static void addCreativeItems(CreativeModeTab.Output output) {
         output.accept(PATTERN_PROVIDER.get());
         output.accept(INTERFACE.get());
+        output.accept(PATTERN_CORE.get());
+        output.accept(INTERFACE_CORE.get());
     }
 }
