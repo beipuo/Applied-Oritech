@@ -2,6 +2,9 @@ package com.java.beipuo.applied_oritech.mixin;
 
 import java.util.List;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -9,7 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import rearth.oritech.block.entity.interaction.ShrinkerBlockEntity;
 
 import com.java.beipuo.applied_oritech.blockentity.MEAddonBlockEntity;
@@ -25,13 +27,14 @@ public abstract class ShrinkerBlockEntityMixin implements AddonConsumption {
         return appliedOritech$consumingAddons;
     }
 
-    @Redirect(method = "doShrink", at = @At(value = "INVOKE", target = "Ljava/util/List;reversed()Ljava/util/List;"))
-    private List<BlockPos> appliedOritech$snapshotAddons(List<BlockPos> addons) {
-        return List.copyOf(addons).reversed();
+    @WrapOperation(method = "doShrink", at = @At(value = "INVOKE", target = "Ljava/util/List;reversed()Ljava/util/List;"))
+    private List<BlockPos> appliedOritech$snapshotAddons(List<BlockPos> addons, Operation<List<BlockPos>> original) {
+        return original.call(List.copyOf(addons));
     }
 
-    @Redirect(method = "doShrink", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
-    private boolean appliedOritech$consumeAddon(Level level, BlockPos pos, BlockState state, int flags) {
+    @WrapOperation(method = "doShrink", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
+    private boolean appliedOritech$consumeAddon(Level level, BlockPos pos, BlockState state, int flags,
+            Operation<Boolean> original) {
         var wasConsuming = appliedOritech$consumingAddons;
         appliedOritech$consumingAddons = true;
         try {
@@ -39,7 +42,7 @@ public abstract class ShrinkerBlockEntityMixin implements AddonConsumption {
             if (addon instanceof MEAddonBlockEntity) {
                 Block.dropResources(level.getBlockState(pos), level, pos, addon);
             }
-            return level.setBlock(pos, state, flags);
+            return original.call(level, pos, state, flags);
         } finally {
             appliedOritech$consumingAddons = wasConsuming;
         }
