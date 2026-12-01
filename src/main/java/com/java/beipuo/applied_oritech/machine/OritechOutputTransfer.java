@@ -35,14 +35,21 @@ public final class OritechOutputTransfer {
             inventory.update();
             if (stored > 0) spendEnergy.run();
         }
-        var fluids = link.fluidStorage();
-        if (fluids == null || !fluids.supportsExtraction()) return;
+        for (var fluids : link.fluidOutputs()) {
+            if (!sweepFluids(fluids, target, hasEnergy, spendEnergy)) return;
+        }
+    }
+
+    /** @return false when energy ran out and the whole sweep should stop */
+    private static boolean sweepFluids(rearth.oritech.api.fluid.FluidApi.FluidStorage fluids, Insert target,
+            BooleanSupplier hasEnergy, Runnable spendEnergy) {
+        if (!fluids.supportsExtraction()) return true;
         for (var stack : List.copyOf(fluids.getContent())) {
             if (stack.isEmpty()) continue;
             var key = AEFluidKey.of(stack.getFluid());
             var accepted = target.insert(key, stack.getAmount(), Actionable.SIMULATE);
             if (accepted <= 0) continue;
-            if (!hasEnergy.getAsBoolean()) return;
+            if (!hasEnergy.getAsBoolean()) return false;
             var request = dev.architectury.fluid.FluidStack.create(stack.getFluid(), accepted);
             var taken = fluids.extract(request, false);
             if (taken <= 0) continue;
@@ -53,5 +60,6 @@ public final class OritechOutputTransfer {
             fluids.update();
             if (stored > 0) spendEnergy.run();
         }
+        return true;
     }
 }

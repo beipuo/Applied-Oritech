@@ -116,6 +116,23 @@ public record OritechMachineLink(MachineAddonController machine,
     }
 
     /**
+     * Every fluid storage results can be pulled from: the machine's own storage plus any output
+     * tanks that live outside it. The refinery keeps the outputs of its chamber modules in
+     * separate tanks ({@code nodeA}/{@code nodeB}) that its own fluid storage does not expose.
+     */
+    public List<FluidApi.FluidStorage> fluidOutputs() {
+        var result = new ArrayList<FluidApi.FluidStorage>();
+        if (fluidStorage != null) result.add(fluidStorage);
+        if (machine instanceof rearth.oritech.block.entity.processing.RefineryBlockEntity refinery) {
+            for (int i = 1; i <= refinery.getModuleCount(); i++) {
+                var tank = refinery.getOutputStorage(i);
+                if (tank != null && tank != fluidStorage) result.add(tank);
+            }
+        }
+        return result;
+    }
+
+    /**
      * The sides of {@code self} that touch the machine this link points at — its controller
      * block, one of its multiblock cores, or another addon claimed by the same controller.
      *
