@@ -38,8 +38,7 @@ public final class PatternPushBehavior {
 
     private boolean autoReturn = AOConfig.autoReturnOutputsByDefault();
     private boolean patternsInitialised;
-    @Nullable
-    private Component customName;
+    @Nullable private Component customName;
 
     public PatternPushBehavior(PatternBehaviorHost host, IActionSource actionSource) {
         this.host = host;
@@ -71,7 +70,8 @@ public final class PatternPushBehavior {
         be.setChanged();
         var level = be.getLevel();
         if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), Block.UPDATE_CLIENTS);
+            level.sendBlockUpdated(
+                    be.getBlockPos(), be.getBlockState(), be.getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -109,7 +109,9 @@ public final class PatternPushBehavior {
 
             int taken;
             try (var transaction = Transaction.openRoot()) {
-                taken = inventory.extract(slot, ItemResource.of(stack), (int) accepted, transaction);
+                taken =
+                        inventory.extract(
+                                slot, ItemResource.of(stack), (int) accepted, transaction);
                 transaction.commit();
             }
             if (taken <= 0) continue;
@@ -145,7 +147,8 @@ public final class PatternPushBehavior {
                     returns.updateSnapshots(transaction);
                     returns.beginBatch();
                     try {
-                        var stored = returns.insert(key, extractable, Actionable.MODULATE, actionSource);
+                        var stored =
+                                returns.insert(key, extractable, Actionable.MODULATE, actionSource);
                         if (stored <= 0) continue;
                         var taken = fluids.extract(slot, resource, (int) stored, transaction);
                         if (taken != stored) continue;
@@ -163,14 +166,16 @@ public final class PatternPushBehavior {
 
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
-        if (customName != null) output.store("CustomName", ComponentSerialization.CODEC, customName);
+        if (customName != null)
+            output.store("CustomName", ComponentSerialization.CODEC, customName);
         return output.buildResult();
     }
 
     public void save(ValueOutput output) {
         logic().writeToNBT(output);
         output.putBoolean("auto_return", autoReturn);
-        if (customName != null) output.store("CustomName", ComponentSerialization.CODEC, customName);
+        if (customName != null)
+            output.store("CustomName", ComponentSerialization.CODEC, customName);
     }
 
     public void load(ValueInput input) {

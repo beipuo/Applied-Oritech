@@ -21,7 +21,8 @@ import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
 public abstract class TickManagerServiceMixin {
     @Inject(method = "sleepDevice", at = @At("HEAD"), cancellable = true)
     private void appliedOritech$keepAwake(IGridNode node, CallbackInfoReturnable<Boolean> cir) {
-        if (node != null && node.getService(IGridTickable.class) instanceof AOGridTicker ticker
+        if (node != null
+                && node.getService(IGridTickable.class) instanceof AOGridTicker ticker
                 && !ticker.canSleep()) {
             cir.setReturnValue(false);
         }

@@ -12,6 +12,8 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import appeng.api.upgrades.Upgrades;
 import appeng.core.definitions.AEItems;
 
+import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
+
 /**
  * Applied Oritech — connects Oritech machines to Applied Energistics 2 ME networks.
  *
@@ -37,17 +39,18 @@ public class Applied_oritech {
         AOContent.register(modEventBus);
         modEventBus.addListener(AOCapabilities::register);
         modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(com.java.beipuo.applied_oritech.block.core.MECoreTypes::onAddBlocks);
+        modEventBus.addListener(MECoreTypes::onAddBlocks);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, AOConfig.SPEC);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
-            Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
-            Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
-            Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
-            Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
-        });
+        event.enqueueWork(
+                () -> {
+                    Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
+                    Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
+                    Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
+                    Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
+                });
     }
 }

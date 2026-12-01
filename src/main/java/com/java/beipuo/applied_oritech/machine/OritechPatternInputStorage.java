@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
@@ -18,8 +19,8 @@ public final class OritechPatternInputStorage implements MEStorage {
     private final Supplier<? extends MachinePushSource> provider;
     private final Component description;
 
-    public OritechPatternInputStorage(Supplier<? extends MachinePushSource> provider,
-            Component description) {
+    public OritechPatternInputStorage(
+            Supplier<? extends MachinePushSource> provider, Component description) {
         this.provider = provider;
         this.description = description;
     }
@@ -28,13 +29,14 @@ public final class OritechPatternInputStorage implements MEStorage {
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
         var upgrade = provider.get();
         var cost = AOConfig.rfPerTransfer();
-        if (upgrade == null || !upgrade.isNetworkOnline() || !upgrade.hasMachineEnergy(cost)) return 0;
+        if (upgrade == null || !upgrade.isNetworkOnline() || !upgrade.hasMachineEnergy(cost))
+            return 0;
         var link = upgrade.getMachineLink();
         if (link == null) return 0;
         MEStorage storage;
         if (what instanceof AEItemKey) {
             storage = new OritechMachineStorage(link, description);
-        } else if (what instanceof appeng.api.stacks.AEFluidKey && link.hasFluids()) {
+        } else if (what instanceof AEFluidKey && link.hasFluids()) {
             storage = new OritechFluidStorage(link.fluidStorage(), description);
         } else {
             return 0;

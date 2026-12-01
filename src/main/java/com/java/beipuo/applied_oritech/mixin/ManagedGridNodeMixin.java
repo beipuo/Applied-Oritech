@@ -21,8 +21,7 @@ import com.java.beipuo.applied_oritech.blockentity.grid.AOTickableNode;
  */
 @Mixin(value = ManagedGridNode.class, remap = false)
 public abstract class ManagedGridNodeMixin implements AOTickableNode {
-    @Unique
-    private AOGridTicker appliedOritech$ticker;
+    @Unique private AOGridTicker appliedOritech$ticker;
 
     @Override
     public void appliedOritech$installTicker(AOGridTicker ticker) {
@@ -30,9 +29,14 @@ public abstract class ManagedGridNodeMixin implements AOTickableNode {
         ((IManagedGridNode) (Object) this).addService(IGridTickable.class, ticker);
     }
 
-    @Inject(method = "addService(Ljava/lang/Class;Lappeng/api/networking/IGridNodeService;)Lappeng/me/ManagedGridNode;",
-            at = @At("HEAD"), cancellable = true)
-    private void appliedOritech$absorbTicker(Class<?> serviceClass, IGridNodeService service,
+    @Inject(
+            method =
+                    "addService(Ljava/lang/Class;Lappeng/api/networking/IGridNodeService;)Lappeng/me/ManagedGridNode;",
+            at = @At("HEAD"),
+            cancellable = true)
+    private void appliedOritech$absorbTicker(
+            Class<?> serviceClass,
+            IGridNodeService service,
             CallbackInfoReturnable<ManagedGridNode> cir) {
         var ticker = appliedOritech$ticker;
         if (ticker != null && serviceClass == IGridTickable.class && service != ticker) {

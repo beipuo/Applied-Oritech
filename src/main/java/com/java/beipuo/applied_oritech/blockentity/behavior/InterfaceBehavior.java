@@ -42,7 +42,8 @@ public final class InterfaceBehavior {
 
     private boolean autoReturn = AOConfig.autoReturnOutputsByDefault();
 
-    public InterfaceBehavior(InterfaceBehaviorHost host, IManagedGridNode node, IActionSource actionSource) {
+    public InterfaceBehavior(
+            InterfaceBehaviorHost host, IManagedGridNode node, IActionSource actionSource) {
         this.host = host;
         this.node = node;
         this.actionSource = actionSource;
@@ -80,25 +81,33 @@ public final class InterfaceBehavior {
         if (link == null) return TickRateModulation.IDLE;
         var moved = autoReturn && returnOutputs(link);
         if (!link.hasInputs() && !link.hasFluids()) {
-            return moved ? TickRateModulation.URGENT : autoReturn ? TickRateModulation.SLOWER : TickRateModulation.IDLE;
+            return moved
+                    ? TickRateModulation.URGENT
+                    : autoReturn ? TickRateModulation.SLOWER : TickRateModulation.IDLE;
         }
 
         var logic = logic();
         var stocked = logic.getStorage();
         MEStorage machine = new OritechMachineStorage(link, machineName());
         if (link.hasFluids()) {
-            machine = new OritechMachineMEStorage(machine,
-                    new OritechFluidStorage(link.fluidStorage(), machineName()));
+            machine =
+                    new OritechMachineMEStorage(
+                            machine, new OritechFluidStorage(link.fluidStorage(), machineName()));
         }
         for (int slot = 0; slot < stocked.size(); slot++) {
             var entry = stocked.getStack(slot);
             var configured = logic.getConfig().getStack(slot);
             if (entry == null || configured == null || configured.amount() <= 0) continue;
             var key = entry.what();
-            var matches = key.equals(configured.what())
-                    || logic.getUpgrades().isInstalled(AEItems.FUZZY_CARD)
-                    && configured.what().fuzzyEquals(key,
-                            logic.getConfigManager().getSetting(Settings.FUZZY_MODE));
+            var matches =
+                    key.equals(configured.what())
+                            || logic.getUpgrades().isInstalled(AEItems.FUZZY_CARD)
+                                    && configured
+                                            .what()
+                                            .fuzzyEquals(
+                                                    key,
+                                                    logic.getConfigManager()
+                                                            .getSetting(Settings.FUZZY_MODE));
             if (!matches) continue;
             var amount = entry.amount();
 
@@ -137,18 +146,27 @@ public final class InterfaceBehavior {
             var stack = link.stackInSlot(slot);
             if (stack.isEmpty()) continue;
             var key = AEItemKey.of(stack);
-            var accepted = StorageHelper.poweredInsert(energy, storage, key,
-                    stack.getCount(), actionSource, Actionable.SIMULATE);
+            var accepted =
+                    StorageHelper.poweredInsert(
+                            energy,
+                            storage,
+                            key,
+                            stack.getCount(),
+                            actionSource,
+                            Actionable.SIMULATE);
             if (accepted <= 0) continue;
             if (!host.hasMachineEnergy(AOConfig.rfPerTransfer())) break;
             int taken;
             try (var transaction = Transaction.openRoot()) {
-                taken = inventory.extract(slot, ItemResource.of(stack), (int) accepted, transaction);
+                taken =
+                        inventory.extract(
+                                slot, ItemResource.of(stack), (int) accepted, transaction);
                 transaction.commit();
             }
             if (taken <= 0) continue;
-            var stored = StorageHelper.poweredInsert(energy, storage, key,
-                    taken, actionSource, Actionable.MODULATE);
+            var stored =
+                    StorageHelper.poweredInsert(
+                            energy, storage, key, taken, actionSource, Actionable.MODULATE);
             if (stored < taken) {
                 inventory.set(slot, ItemResource.of(stack), stack.getCount() - (int) stored);
             }
@@ -160,8 +178,10 @@ public final class InterfaceBehavior {
 
         fluidTanks:
         for (var fluids : link.fluidOutputs()) {
-            // Oritech's external fluid view only allows extract from output tanks and insert into input
-            // tanks, so input tanks are never drained here and a remainder cannot be put back into an
+            // Oritech's external fluid view only allows extract from output tanks and insert into
+            // input
+            // tanks, so input tanks are never drained here and a remainder cannot be put back into
+            // an
             // output tank. Hence: probe the extractable amount without committing, insert into the
             // network, then extract exactly what the network stored.
             for (var slot = 0; slot < fluids.size(); slot++) {
@@ -171,8 +191,9 @@ public final class InterfaceBehavior {
                 if (key == null) continue;
 
                 var available = Math.min(fluids.getAmountAsLong(slot), Integer.MAX_VALUE);
-                var accepted = StorageHelper.poweredInsert(energy, storage, key,
-                        available, actionSource, Actionable.SIMULATE);
+                var accepted =
+                        StorageHelper.poweredInsert(
+                                energy, storage, key, available, actionSource, Actionable.SIMULATE);
                 if (accepted <= 0) continue;
                 if (!host.hasMachineEnergy(AOConfig.rfPerTransfer())) break fluidTanks;
 
@@ -182,8 +203,14 @@ public final class InterfaceBehavior {
                 }
                 if (extractable <= 0) continue;
 
-                var stored = StorageHelper.poweredInsert(energy, storage, key,
-                        extractable, actionSource, Actionable.MODULATE);
+                var stored =
+                        StorageHelper.poweredInsert(
+                                energy,
+                                storage,
+                                key,
+                                extractable,
+                                actionSource,
+                                Actionable.MODULATE);
                 if (stored <= 0) continue;
                 try (var transaction = Transaction.openRoot()) {
                     fluids.extract(slot, resource, (int) stored, transaction);

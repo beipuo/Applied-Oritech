@@ -17,8 +17,12 @@ public final class AOAddonBlockItem extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
-            Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(
+            ItemStack stack,
+            TooltipContext context,
+            TooltipDisplay display,
+            Consumer<Component> tooltip,
+            TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltip, flag);
         if (getBlock() instanceof TooltipProvider provider) {
             provider.addToTooltip(context, tooltip, flag, stack);

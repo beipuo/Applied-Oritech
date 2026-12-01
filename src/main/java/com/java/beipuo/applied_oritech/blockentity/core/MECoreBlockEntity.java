@@ -5,14 +5,15 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-import net.minecraft.world.Containers;
-
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,12 +22,16 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridNode;
-import appeng.api.networking.IInWorldGridNodeHost;
 import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.IInWorldGridNodeHost;
 import appeng.api.networking.IManagedGridNode;
 import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.util.AECableType;
 import appeng.me.helpers.IGridConnectedBlockEntity;
+
+import rearth.oritech.block.blocks.processing.MachineCoreBlock;
+import rearth.oritech.block.entity.MachineCoreEntity;
+import rearth.oritech.util.MachineAddonController;
 
 import com.java.beipuo.applied_oritech.block.core.MECoreBlock;
 import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
@@ -34,10 +39,6 @@ import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
 import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
-
-import rearth.oritech.block.blocks.processing.MachineCoreBlock;
-import rearth.oritech.block.entity.MachineCoreEntity;
-import rearth.oritech.util.MachineAddonController;
 
 /**
  * Base block entity for ME machine cores: an Oritech machine core that also owns an AE2 grid node.
@@ -54,27 +55,29 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
     protected MECoreBlockEntity(BlockEntityType<?> ownType, BlockPos pos, BlockState state) {
         super(pos, state);
         MECoreTypes.retype(this, ownType);
-        this.grid = new AOGridNodeHelper<>(this, new ItemStack(state.getBlock()),
-                EnumSet.of(GridFlags.REQUIRE_CHANNEL), this::onGridChanged)
-                .inWorld(true)
-                .tickable(this::onGridTick)
-                .onReady(this::onNodeReady);
+        this.grid =
+                new AOGridNodeHelper<>(
+                                this,
+                                new ItemStack(state.getBlock()),
+                                EnumSet.of(GridFlags.REQUIRE_CHANNEL),
+                                this::onGridChanged)
+                        .inWorld(true)
+                        .tickable(this::onGridTick)
+                        .onReady(this::onNodeReady);
         grid.setExposedSides(exposedSides());
     }
 
     /** Called when the grid this node belongs to changes. */
-    protected void onGridChanged() {
-    }
+    protected void onGridChanged() {}
 
     /**
      * Opens this core's AE2 menu (server side). Subclasses route through their logic host's
      * {@code openMenu}, so ExtendedAE variants override that to open their own menus.
      */
-    public abstract void openMEMenu(net.minecraft.world.entity.player.Player player);
+    public abstract void openMEMenu(Player player);
 
     /** Called after the main grid node is created. */
-    protected void onNodeReady() {
-    }
+    protected void onNodeReady() {}
 
     protected final void alertGridTicker() {
         AOGridTicker.alert(getMainNode());
@@ -104,8 +107,10 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
         var online = computeOnline(isFormed(), machine() != null, node != null && node.isOnline());
         var state = getBlockState();
         if (state.hasProperty(MECoreBlock.ONLINE) && state.getValue(MECoreBlock.ONLINE) != online) {
-            level.setBlock(worldPosition, state.setValue(MECoreBlock.ONLINE, online),
-                    net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            level.setBlock(
+                    worldPosition,
+                    state.setValue(MECoreBlock.ONLINE, online),
+                    Block.UPDATE_CLIENTS);
         }
     }
 
@@ -115,12 +120,10 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
     }
 
     /** AE2-held contents (patterns, stock, upgrade cards) that must drop when the core is broken. */
-    protected void addAdditionalDrops(List<ItemStack> drops) {
-    }
+    protected void addAdditionalDrops(List<ItemStack> drops) {}
 
     /** Empties the AE2-held contents after they were dropped. */
-    protected void clearLogicContent() {
-    }
+    protected void clearLogicContent() {}
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
@@ -128,7 +131,8 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
             var drops = new ArrayList<ItemStack>();
             addAdditionalDrops(drops);
             for (var drop : drops) {
-                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
+                Containers.dropItemStack(
+                        level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
             }
             clearLogicContent();
         }

@@ -13,6 +13,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,9 +27,10 @@ import appeng.api.inventories.ISegmentedInventory;
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.IGridNodeListener;
-import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.helpers.InterfaceLogic;
+import appeng.menu.locator.MenuLocators;
 
 import com.java.beipuo.applied_oritech.AOConfig;
 import com.java.beipuo.applied_oritech.AOContent;
@@ -49,14 +51,14 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
 
     private final InterfaceLogic logic;
     private final InterfaceBehavior behavior;
-    @Nullable
-    private Component customName;
+    @Nullable private Component customName;
 
     public MEInterfaceCoreBlockEntity(BlockPos pos, BlockState state) {
         this(AOContent.ME_INTERFACE_CORE_ENTITY.get(), pos, state, 9);
     }
 
-    protected MEInterfaceCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
+    protected MEInterfaceCoreBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
         this.logic = new InterfaceLogic(getMainNode(), this, state.getBlock().asItem(), slots);
         this.behavior = new InterfaceBehavior(this, getMainNode(), IActionSource.ofMachine(this));
@@ -66,8 +68,8 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
     // ---- InterfaceLogicHost ----------------------------------------------------------------
 
     @Override
-    public void openMEMenu(net.minecraft.world.entity.player.Player player) {
-        openMenu(player, appeng.menu.locator.MenuLocators.forBlockEntity(this));
+    public void openMEMenu(Player player) {
+        openMenu(player, MenuLocators.forBlockEntity(this));
     }
 
     @Override
@@ -140,7 +142,8 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
         customName = name;
         setChanged();
         if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+            level.sendBlockUpdated(
+                    getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 

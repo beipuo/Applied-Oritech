@@ -30,19 +30,28 @@ public abstract class AOGridAddonBlock extends MachineAddonBlock {
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
-            @Nullable LivingEntity placer, ItemStack stack) {
+    public void setPlacedBy(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            @Nullable LivingEntity placer,
+            ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (!level.isClientSide() && placer instanceof Player player
+        if (!level.isClientSide()
+                && placer instanceof Player player
                 && level.getBlockEntity(pos) instanceof AOGridAddonBlockEntity addon) {
             addon.getMainNode().setOwningPlayer(player);
         }
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltip,
-            TooltipFlag flag, DataComponentGetter components) {
-        tooltip.accept(Component.translatable(getDescriptionId().replace("block.", "tooltip."))
-                .withStyle(ChatFormatting.GRAY));
+    public void addToTooltip(
+            Item.TooltipContext context,
+            Consumer<Component> tooltip,
+            TooltipFlag flag,
+            DataComponentGetter components) {
+        tooltip.accept(
+                Component.translatable(getDescriptionId().replace("block.", "tooltip."))
+                        .withStyle(ChatFormatting.GRAY));
     }
 }

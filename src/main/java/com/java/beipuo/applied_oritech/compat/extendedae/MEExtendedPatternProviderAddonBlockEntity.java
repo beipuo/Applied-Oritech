@@ -1,5 +1,9 @@
 package com.java.beipuo.applied_oritech.compat.extendedae;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+
 import appeng.helpers.externalstorage.GenericStackInv;
 import appeng.menu.ISubMenu;
 import appeng.menu.MenuOpener;
@@ -7,11 +11,6 @@ import appeng.menu.locator.MenuHostLocator;
 
 import com.glodblock.github.extendedae.api.caps.IGenericInvHost;
 import com.glodblock.github.extendedae.container.ContainerExPatternProvider;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.state.BlockState;
-
 import com.java.beipuo.applied_oritech.blockentity.MEPatternProviderAddonBlockEntity;
 
 public class MEExtendedPatternProviderAddonBlockEntity extends MEPatternProviderAddonBlockEntity

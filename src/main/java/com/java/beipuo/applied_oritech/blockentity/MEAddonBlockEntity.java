@@ -1,7 +1,7 @@
 package com.java.beipuo.applied_oritech.blockentity;
 
-import java.util.Collections;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -9,8 +9,8 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -18,6 +18,7 @@ import appeng.api.networking.GridFlags;
 import appeng.api.networking.GridHelper;
 import appeng.api.networking.IGridMultiblock;
 import appeng.api.networking.IGridNode;
+
 import rearth.oritech.util.MachineAddonController;
 
 /**
@@ -31,12 +32,9 @@ import rearth.oritech.util.MachineAddonController;
  */
 public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implements IGridMultiblock {
 
-
     protected MEAddonBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        getMainNode()
-                .setInWorldNode(false)
-                .addService(IGridMultiblock.class, this);
+        getMainNode().setInWorldNode(false).addService(IGridMultiblock.class, this);
     }
 
     /**
@@ -55,15 +53,15 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
     // ---- dock link -------------------------------------------------------------------------
 
     private long cachedDockTick = Long.MIN_VALUE;
-    @Nullable
-    private MEDockBlockEntity cachedDock;
+    @Nullable private MEDockBlockEntity cachedDock;
 
     /** Cached for the current game tick; the lookup scans neighbours and the machine's addons. */
     @Nullable
     public MEDockBlockEntity getDock() {
         if (level == null || isRemoved()) return null;
         var now = level.getGameTime();
-        if (cachedDockTick == now && (cachedDock == null || !cachedDock.isRemoved())) return cachedDock;
+        if (cachedDockTick == now && (cachedDock == null || !cachedDock.isRemoved()))
+            return cachedDock;
         cachedDock = findDock();
         cachedDockTick = now;
         return cachedDock;
@@ -86,7 +84,9 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
             if (machine == null || directMachine != null && machine != directMachine) continue;
             if (adjacent == null || pos.compareTo(adjacent.getBlockPos()) < 0) adjacent = dock;
         }
-        return adjacent != null ? adjacent : MEDockBlockEntity.chooseDockFor(level, directMachine, worldPosition);
+        return adjacent != null
+                ? adjacent
+                : MEDockBlockEntity.chooseDockFor(level, directMachine, worldPosition);
     }
 
     @Override
@@ -148,7 +148,10 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
     public boolean isNetworkOnline() {
         var node = getMainNode().getNode();
         var dock = getDock();
-        return node != null && node.isActive() && dock != null && dock.isOnline()
+        return node != null
+                && node.isActive()
+                && dock != null
+                && dock.isOnline()
                 && node.getGrid() == dock.getMainNode().getGrid();
     }
 
@@ -185,7 +188,8 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
             var drops = new ArrayList<ItemStack>();
             addAdditionalDrops(drops);
             for (var drop : drops) {
-                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
+                Containers.dropItemStack(
+                        level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
             }
             clearLogicContent();
         }

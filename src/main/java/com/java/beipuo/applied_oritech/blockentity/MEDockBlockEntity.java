@@ -2,8 +2,8 @@ package com.java.beipuo.applied_oritech.blockentity;
 
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 import java.util.LinkedHashSet;
+import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -103,8 +103,8 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
      * group silently charges the network its own channel.
      */
     @Nullable
-    public static MEDockBlockEntity chooseDockFor(@Nullable Level level,
-            @Nullable MachineAddonController machine, BlockPos upgradePos) {
+    public static MEDockBlockEntity chooseDockFor(
+            @Nullable Level level, @Nullable MachineAddonController machine, BlockPos upgradePos) {
         if (level == null || machine == null) return null;
 
         MEDockBlockEntity best = null;
@@ -150,7 +150,10 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
         var online = getMachine() != null && node != null && node.isOnline();
         var state = getBlockState();
         if (state.getValue(MEDockBlock.ONLINE) != online) {
-            level.setBlock(worldPosition, state.setValue(MEDockBlock.ONLINE, online), Block.UPDATE_CLIENTS);
+            level.setBlock(
+                    worldPosition,
+                    state.setValue(MEDockBlock.ONLINE, online),
+                    Block.UPDATE_CLIENTS);
         }
     }
 

@@ -33,15 +33,17 @@ public final class AOGridNodeHelper<H extends BlockEntity & IGridConnectedBlockE
      */
     public AOGridNodeHelper(H host, Runnable onGridChanged) {
         this.host = host;
-        BlockEntityNodeListener<H> listener = new BlockEntityNodeListener<>() {
-            @Override
-            public void onGridChanged(H owner, IGridNode gridNode) {
-                onGridChanged.run();
-            }
-        };
-        this.node = GridHelper.createManagedNode(host, listener)
-                .setVisualRepresentation(host.getBlockState().getBlock())
-                .setTagName(TAG_NAME);
+        BlockEntityNodeListener<H> listener =
+                new BlockEntityNodeListener<>() {
+                    @Override
+                    public void onGridChanged(H owner, IGridNode gridNode) {
+                        onGridChanged.run();
+                    }
+                };
+        this.node =
+                GridHelper.createManagedNode(host, listener)
+                        .setVisualRepresentation(host.getBlockState().getBlock())
+                        .setTagName(TAG_NAME);
     }
 
     public AOGridNodeHelper(H host, ItemStack icon, Set<GridFlags> flags, Runnable onGridChanged) {
@@ -83,10 +85,12 @@ public final class AOGridNodeHelper<H extends BlockEntity & IGridConnectedBlockE
 
     /** Call from {@code clearRemoved}. AE2 requires create() in a ticking chunk, never during load. */
     public void onClearRemoved() {
-        GridHelper.onFirstTick(host, be -> {
-            node.create(be.getLevel(), be.getBlockPos());
-            onReady.run();
-        });
+        GridHelper.onFirstTick(
+                host,
+                be -> {
+                    node.create(be.getLevel(), be.getBlockPos());
+                    onReady.run();
+                });
     }
 
     /** Call from {@code setRemoved} and {@code onChunkUnloaded}. */

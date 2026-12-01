@@ -25,6 +25,7 @@ import appeng.api.networking.ticking.TickingRequest;
 public final class AOGridTicker implements IGridTickable {
     /** Bounds of our own work, in ticks. */
     public static final int MIN_RATE = 5;
+
     public static final int MAX_RATE = 40;
 
     /** Our own periodic work. */
@@ -34,8 +35,7 @@ public final class AOGridTicker implements IGridTickable {
     }
 
     private final Work work;
-    @Nullable
-    private IGridTickable delegate;
+    @Nullable private IGridTickable delegate;
 
     public AOGridTicker(Work work) {
         this.work = work;
@@ -55,8 +55,10 @@ public final class AOGridTicker implements IGridTickable {
     public TickingRequest getTickingRequest(IGridNode node) {
         if (delegate == null) return new TickingRequest(MIN_RATE, MAX_RATE, canSleep());
         var other = delegate.getTickingRequest(node);
-        return new TickingRequest(Math.min(MIN_RATE, other.minTickRate()),
-                Math.max(MAX_RATE, other.maxTickRate()), canSleep() && other.isSleeping());
+        return new TickingRequest(
+                Math.min(MIN_RATE, other.minTickRate()),
+                Math.max(MAX_RATE, other.maxTickRate()),
+                canSleep() && other.isSleeping());
     }
 
     @Override
