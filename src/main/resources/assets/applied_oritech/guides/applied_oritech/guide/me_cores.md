@@ -10,7 +10,7 @@ item_ids:
   - applied_oritech:me_extended_interface_core
 ---
 # ME Machine Cores
-ME machine cores replace an Oritech machine core in a multiblock machine. They provide the same core quality as an Enhanced Machine Core and also act as an ME pattern provider or ME interface for the machine they belong to. No ME Dock is needed.
+ME machine cores replace an Oritech machine core in a multiblock machine. They provide the same core quality as an Elite Machine Core and also act as an ME pattern provider or ME interface for the machine they belong to. No ME Dock is needed.
 ## ME Pattern Core
 <ItemImage id="applied_oritech:me_pattern_core" scale="4" />
 Works like the ME Pattern Provider Addon: insert processing patterns, and the network uses the machine for autocrafting. Ingredients go to the machine's input slots.

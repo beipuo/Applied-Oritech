@@ -114,39 +114,40 @@ public final class PatternPushBehavior {
             }
         }
 
-        var fluids = link.fluidStorage();
-        if (fluids == null) return;
-        for (var slot = 0; slot < fluids.size(); slot++) {
-            FluidResource resource = fluids.getResource(slot);
-            if (resource.isEmpty()) continue;
-            var key = AEFluidKey.of(resource.toStack(1));
-            if (key == null) continue;
+        fluidTanks:
+        for (var fluids : link.fluidOutputs()) {
+            for (var slot = 0; slot < fluids.size(); slot++) {
+                FluidResource resource = fluids.getResource(slot);
+                if (resource.isEmpty()) continue;
+                var key = AEFluidKey.of(resource.toStack(1));
+                if (key == null) continue;
 
-            var available = Math.min(fluids.getAmountAsLong(slot), Integer.MAX_VALUE);
-            var accepted = returns.insert(key, available, Actionable.SIMULATE, actionSource);
-            if (accepted <= 0) continue;
-            var cost = AOConfig.rfPerTransfer();
-            if (!host.hasMachineEnergy(cost)) break;
+                var available = Math.min(fluids.getAmountAsLong(slot), Integer.MAX_VALUE);
+                var accepted = returns.insert(key, available, Actionable.SIMULATE, actionSource);
+                if (accepted <= 0) continue;
+                var cost = AOConfig.rfPerTransfer();
+                if (!host.hasMachineEnergy(cost)) break fluidTanks;
 
-            int extractable;
-            try (var transaction = Transaction.openRoot()) {
-                extractable = fluids.extract(slot, resource, (int) accepted, transaction);
-            }
-            if (extractable <= 0) continue;
-
-            try (var transaction = Transaction.openRoot()) {
-                returns.updateSnapshots(transaction);
-                returns.beginBatch();
-                try {
-                    var stored = returns.insert(key, extractable, Actionable.MODULATE, actionSource);
-                    if (stored <= 0) continue;
-                    var taken = fluids.extract(slot, resource, (int) stored, transaction);
-                    if (taken != stored) continue;
-                    if (!host.spendMachineEnergy(cost)) break;
-                } finally {
-                    returns.endBatchSuppressed();
+                int extractable;
+                try (var transaction = Transaction.openRoot()) {
+                    extractable = fluids.extract(slot, resource, (int) accepted, transaction);
                 }
-                transaction.commit();
+                if (extractable <= 0) continue;
+
+                try (var transaction = Transaction.openRoot()) {
+                    returns.updateSnapshots(transaction);
+                    returns.beginBatch();
+                    try {
+                        var stored = returns.insert(key, extractable, Actionable.MODULATE, actionSource);
+                        if (stored <= 0) continue;
+                        var taken = fluids.extract(slot, resource, (int) stored, transaction);
+                        if (taken != stored) continue;
+                        if (!host.spendMachineEnergy(cost)) break fluidTanks;
+                    } finally {
+                        returns.endBatchSuppressed();
+                    }
+                    transaction.commit();
+                }
             }
         }
     }

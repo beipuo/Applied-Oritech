@@ -136,38 +136,39 @@ public final class InterfaceBehavior {
             if (stored > 0) host.spendMachineEnergy(AOConfig.rfPerTransfer());
         }
 
-        var fluids = link.fluidStorage();
-        if (fluids == null) return;
-        // Oritech's external fluid view only allows extract from output tanks and insert into input
-        // tanks, so input tanks are never drained here and a remainder cannot be put back into an
-        // output tank. Hence: probe the extractable amount without committing, insert into the
-        // network, then extract exactly what the network stored.
-        for (var slot = 0; slot < fluids.size(); slot++) {
-            FluidResource resource = fluids.getResource(slot);
-            if (resource.isEmpty()) continue;
-            var key = AEFluidKey.of(resource.toStack(1));
-            if (key == null) continue;
+        fluidTanks:
+        for (var fluids : link.fluidOutputs()) {
+            // Oritech's external fluid view only allows extract from output tanks and insert into input
+            // tanks, so input tanks are never drained here and a remainder cannot be put back into an
+            // output tank. Hence: probe the extractable amount without committing, insert into the
+            // network, then extract exactly what the network stored.
+            for (var slot = 0; slot < fluids.size(); slot++) {
+                FluidResource resource = fluids.getResource(slot);
+                if (resource.isEmpty()) continue;
+                var key = AEFluidKey.of(resource.toStack(1));
+                if (key == null) continue;
 
-            var available = Math.min(fluids.getAmountAsLong(slot), Integer.MAX_VALUE);
-            var accepted = StorageHelper.poweredInsert(energy, storage, key,
-                    available, actionSource, Actionable.SIMULATE);
-            if (accepted <= 0) continue;
-            if (!host.hasMachineEnergy(AOConfig.rfPerTransfer())) break;
+                var available = Math.min(fluids.getAmountAsLong(slot), Integer.MAX_VALUE);
+                var accepted = StorageHelper.poweredInsert(energy, storage, key,
+                        available, actionSource, Actionable.SIMULATE);
+                if (accepted <= 0) continue;
+                if (!host.hasMachineEnergy(AOConfig.rfPerTransfer())) break fluidTanks;
 
-            int extractable;
-            try (var transaction = Transaction.openRoot()) {
-                extractable = fluids.extract(slot, resource, (int) accepted, transaction);
+                int extractable;
+                try (var transaction = Transaction.openRoot()) {
+                    extractable = fluids.extract(slot, resource, (int) accepted, transaction);
+                }
+                if (extractable <= 0) continue;
+
+                var stored = StorageHelper.poweredInsert(energy, storage, key,
+                        extractable, actionSource, Actionable.MODULATE);
+                if (stored <= 0) continue;
+                try (var transaction = Transaction.openRoot()) {
+                    fluids.extract(slot, resource, (int) stored, transaction);
+                    transaction.commit();
+                }
+                host.spendMachineEnergy(AOConfig.rfPerTransfer());
             }
-            if (extractable <= 0) continue;
-
-            var stored = StorageHelper.poweredInsert(energy, storage, key,
-                    extractable, actionSource, Actionable.MODULATE);
-            if (stored <= 0) continue;
-            try (var transaction = Transaction.openRoot()) {
-                fluids.extract(slot, resource, (int) stored, transaction);
-                transaction.commit();
-            }
-            host.spendMachineEnergy(AOConfig.rfPerTransfer());
         }
     }
 

@@ -37,7 +37,7 @@ public class MECoreBlock extends MachineCoreBlock {
     private final Supplier<? extends BlockEntityType<?>> blockEntityType;
 
     public MECoreBlock(Properties properties, Supplier<? extends BlockEntityType<?>> blockEntityType) {
-        super(properties, OritechConfig.machineCoreLevels.core3Level::get);
+        super(properties, OritechConfig.machineCoreLevels.core5Level::get);
         this.blockEntityType = blockEntityType;
         registerDefaultState(defaultBlockState().setValue(ONLINE, false));
     }

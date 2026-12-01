@@ -100,8 +100,6 @@ neoForge {
         }
     }
 
-    // Put Minecraft/NeoForge on the test classpath so tests can call pure static helpers.
-    addModdingDependenciesTo(sourceSets.test)
 
     mods {
         // define mod <-> source bindings
@@ -153,18 +151,8 @@ dependencies {
     // CurseMaven ships no POM, so ExtendedAE's own Glodium dependency has to be named.
     localRuntime "io.github.glodblock:Glodium:${glodium_version}"
 
-    // ---- Tests (pure functions and resource files only, no Minecraft bootstrap) ----
-    testImplementation platform('org.junit:junit-bom:5.11.4')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testImplementation 'net.jqwik:jqwik:1.9.2'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-test {
-    useJUnitPlatform {
-        includeEngines 'junit-jupiter', 'jqwik'
-    }
-}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

@@ -3,7 +3,7 @@
   "category": "misc",
   "pattern": ["A", "B"],
   "key": {
-    "A": "oritech:machine_core_3",
+    "A": "oritech:machine_core_5",
     "B": "ae2:pattern_provider"
   },
   "result": { "id": "applied_oritech:me_pattern_core", "count": 1 }
