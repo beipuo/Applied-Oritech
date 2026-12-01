@@ -97,12 +97,13 @@ public final class InterfaceBehavior {
             var acceptable = machine.insert(key, amount, Actionable.SIMULATE, actionSource);
             if (acceptable <= 0) continue;
 
-            if (!host.spendMachineEnergy(AOConfig.rfPerTransfer())) break;
+            if (!host.hasMachineEnergy(AOConfig.rfPerTransfer())) break;
 
             var taken = stocked.extract(slot, key, acceptable, Actionable.MODULATE);
             if (taken <= 0) continue;
 
             var inserted = machine.insert(key, taken, Actionable.MODULATE, actionSource);
+            if (inserted > 0) host.spendMachineEnergy(AOConfig.rfPerTransfer());
             if (inserted < taken) {
                 // Return the remainder to the buffer rather than dropping it on the floor.
                 stocked.setStack(slot, new GenericStack(key, entry.amount() - inserted));
