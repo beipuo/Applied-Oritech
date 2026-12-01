@@ -20,6 +20,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import appeng.api.config.Actionable;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.helpers.patternprovider.PatternProviderLogic;
@@ -74,29 +75,25 @@ public final class PatternPushBehavior {
         }
     }
 
-    /** Item/fluid moving runs every {@value #TRANSFER_INTERVAL} ticks, staggered by position. */
-    private static final int TRANSFER_INTERVAL = 5;
-
-    private static boolean isTransferTick(net.minecraft.world.level.block.entity.BlockEntity be) {
-        var level = be.getLevel();
-        return level != null && Math.floorMod(level.getGameTime() + be.getBlockPos().asLong(), TRANSFER_INTERVAL) == 0;
-    }
-
-    public void serverTick() {
+    /** Decode the patterns loaded from disk when the host's grid node is ready. */
+    public void ensurePatternsInitialised() {
         if (!patternsInitialised) {
             patternsInitialised = true;
-            // AE2's own block does this in onReady(); we have no such hook.
             logic().updatePatterns();
         }
-        if (!autoReturn || !isTransferTick(host.getBlockEntity())) return;
-        if (!host.isNetworkOnline()) return;
-        var link = host.getMachineLink();
-        if (link != null) returnOutputs(link);
     }
 
-    private void returnOutputs(OritechMachineLink link) {
+    public TickRateModulation tick() {
+        if (!autoReturn || !host.isNetworkOnline()) return TickRateModulation.IDLE;
+        var link = host.getMachineLink();
+        if (link == null) return TickRateModulation.IDLE;
+        return returnOutputs(link) ? TickRateModulation.URGENT : TickRateModulation.SLOWER;
+    }
+
+    private boolean returnOutputs(OritechMachineLink link) {
         var returns = logic().getReturnInv();
         var inventory = link.inventory();
+        var moved = false;
 
         for (var slot : link.outputSlots()) {
             var stack = link.stackInSlot(slot);
@@ -121,6 +118,7 @@ public final class PatternPushBehavior {
             if (stored < taken) {
                 inventory.set(slot, ItemResource.of(stack), stack.getCount() - (int) stored);
             }
+            moved |= stored > 0;
         }
 
         fluidTanks:
@@ -156,9 +154,11 @@ public final class PatternPushBehavior {
                         returns.endBatchSuppressed();
                     }
                     transaction.commit();
+                    moved = true;
                 }
             }
         }
+        return moved;
     }
 
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {

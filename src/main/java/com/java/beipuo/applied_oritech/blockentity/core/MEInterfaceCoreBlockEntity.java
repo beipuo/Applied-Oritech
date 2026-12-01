@@ -24,7 +24,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import appeng.api.inventories.ISegmentedInventory;
 import appeng.api.inventories.InternalInventory;
+import appeng.api.networking.IGridNode;
 import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.networking.security.IActionSource;
 import appeng.helpers.InterfaceLogic;
 
@@ -85,6 +87,7 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
 
     @Override
     public void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        super.onMainNodeStateChanged(reason);
         if (getMainNode().hasGridBooted()) {
             logic.notifyNeighbors();
         }
@@ -105,9 +108,9 @@ public class MEInterfaceCoreBlockEntity extends MECoreBlockEntity
     // ---- stocking / auto return ------------------------------------------------------------
 
     @Override
-    public void serverTick() {
-        super.serverTick();
-        behavior.serverTick();
+    protected TickRateModulation onGridTick(IGridNode node, int ticksSinceLastCall) {
+        super.onGridTick(node, ticksSinceLastCall);
+        return behavior.tick();
     }
 
     @Override

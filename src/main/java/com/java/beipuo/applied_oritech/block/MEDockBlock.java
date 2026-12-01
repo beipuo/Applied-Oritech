@@ -41,14 +41,12 @@ public class MEDockBlock extends AOGridAddonBlock {
         builder.add(ONLINE);
     }
 
+    /** No block ticker: the dock's status refresh runs on AE2's grid tick (see MEDockBlockEntity). */
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
             BlockEntityType<T> type) {
-        if (level.isClientSide()) return null;
-        return (tickLevel, pos, tickState, blockEntity) -> {
-            if (blockEntity instanceof MEDockBlockEntity dock) dock.tickServer();
-        };
+        return null;
     }
 
     /** Oritech consults this reflectively; overriding {@link #newBlockEntity} makes it unused. */

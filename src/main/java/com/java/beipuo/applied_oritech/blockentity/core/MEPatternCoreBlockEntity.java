@@ -21,7 +21,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import appeng.api.implementations.blockentities.PatternContainerGroup;
+import appeng.api.networking.IGridNode;
 import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.MEStorage;
@@ -127,6 +129,7 @@ public class MEPatternCoreBlockEntity extends MECoreBlockEntity
 
     @Override
     public void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        super.onMainNodeStateChanged(reason);
         logic.onMainNodeStateChanged();
     }
 
@@ -139,13 +142,20 @@ public class MEPatternCoreBlockEntity extends MECoreBlockEntity
 
     @Override
     public boolean toggleAutoReturn() {
-        return behavior.toggleAutoReturn();
+        var enabled = behavior.toggleAutoReturn();
+        alertGridTicker();
+        return enabled;
     }
 
     @Override
-    public void serverTick() {
-        super.serverTick();
-        behavior.serverTick();
+    protected TickRateModulation onGridTick(IGridNode node, int ticksSinceLastCall) {
+        super.onGridTick(node, ticksSinceLastCall);
+        return behavior.tick();
+    }
+
+    @Override
+    protected void onNodeReady() {
+        behavior.ensurePatternsInitialised();
     }
 
     // ---- naming / terminal group -----------------------------------------------------------

@@ -9,7 +9,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import appeng.api.networking.IGridNode;
 import appeng.api.networking.IManagedGridNode;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.util.AECableType;
 import appeng.me.helpers.IGridConnectedBlockEntity;
 
@@ -18,6 +20,7 @@ import rearth.oritech.block.entity.addons.AddonBlockEntity;
 import rearth.oritech.util.MachineAddonController;
 
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
 import com.java.beipuo.applied_oritech.machine.AddonConsumption;
 import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
@@ -43,8 +46,24 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
 
     protected AOGridAddonBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        this.grid = new AOGridNodeHelper<>(this, this::onGridChanged);
+        this.grid = new AOGridNodeHelper<>(this, this::onGridChanged)
+                .tickable(this::onGridTick)
+                .onReady(this::onNodeReady);
         this.mainNode = grid.node();
+    }
+    /**
+     * Periodic work, scheduled by AE2's tick manager (see {@link AOGridTicker}). Runs whenever the
+     * node exists: an unconnected node still sits on its own one-node grid, which AE2 ticks too.
+     */
+    protected TickRateModulation onGridTick(IGridNode node, int ticksSinceLastCall) {
+        return TickRateModulation.IDLE;
+    }
+    /** Called once, right after the grid node has been created. */
+    protected void onNodeReady() {
+    }
+    /** Schedules {@link #onGridTick} for the next game tick. */
+    protected final void alertGridTicker() {
+        AOGridTicker.alert(getMainNode());
     }
 
     /** Called when the grid this node belongs to changes. */
@@ -101,6 +120,24 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
     }
 
     // ---- Oritech machine attachment -------------------------------------------------------
+    /** Oritech calls this when a machine claims this addon. */
+    @Override
+    public void setControllerPos(BlockPos pos) {
+        super.setControllerPos(pos);
+        alertGridTicker();
+    }
+    /** Oritech flips {@code ADDON_USED} when a machine claims or releases its addons. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void setBlockState(BlockState state) {
+        var old = getBlockState();
+        super.setBlockState(state);
+        if (level != null && !level.isClientSide() && !isRemoved()
+                && old.hasProperty(MachineAddonBlock.ADDON_USED) && state.hasProperty(MachineAddonBlock.ADDON_USED)
+                && old.getValue(MachineAddonBlock.ADDON_USED) != state.getValue(MachineAddonBlock.ADDON_USED)) {
+            alertGridTicker();
+        }
+    }
 
     /**
      * Whether a machine's addon scan has claimed this block. Until then {@link #getControllerPos()}

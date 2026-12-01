@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridMultiblock;
 import appeng.api.networking.IGridNode;
+import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.ticking.TickRateModulation;
 
 import rearth.oritech.util.MachineAddonController;
 
@@ -125,7 +127,23 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
         return candidate.compareTo(current) < 0;
     }
 
-    public void tickServer() {
+    /**
+     * Keeps the ONLINE blockstate in sync. The node always sits on some grid (its own one-node grid
+     * when unconnected), so this keeps running after the dock goes offline. Node state changes and
+     * machine attachment changes alert the ticker so the light reacts on the next tick.
+     */
+    @Override
+    protected TickRateModulation onGridTick(IGridNode gridNode, int ticksSinceLastCall) {
+        updateOnlineState();
+        return TickRateModulation.IDLE;
+    }
+
+    @Override
+    public void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        alertGridTicker();
+    }
+
+    private void updateOnlineState() {
         if (level == null || level.isClientSide() || isRemoved()) return;
         var node = getMainNode().getNode();
         // AE2's visual status checks power and channels without flickering during grid boot.

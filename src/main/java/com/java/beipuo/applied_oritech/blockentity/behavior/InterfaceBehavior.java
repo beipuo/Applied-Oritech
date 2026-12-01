@@ -14,6 +14,7 @@ import appeng.api.config.Actionable;
 import appeng.api.config.Settings;
 import appeng.api.networking.IManagedGridNode;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
@@ -23,6 +24,7 @@ import appeng.core.definitions.AEItems;
 import appeng.helpers.InterfaceLogic;
 
 import com.java.beipuo.applied_oritech.AOConfig;
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
 import com.java.beipuo.applied_oritech.machine.OritechFluidStorage;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
 import com.java.beipuo.applied_oritech.machine.OritechMachineMEStorage;
@@ -57,6 +59,7 @@ public final class InterfaceBehavior {
     public boolean toggleAutoReturn() {
         autoReturn = !autoReturn;
         host.getBlockEntity().setChanged();
+        AOGridTicker.alert(node);
         return autoReturn;
     }
 
@@ -64,22 +67,21 @@ public final class InterfaceBehavior {
         return host.getBlockEntity().getBlockState().getBlock().getName();
     }
 
-    /** Item/fluid moving runs every {@value #TRANSFER_INTERVAL} ticks, staggered by position. */
-    private static final int TRANSFER_INTERVAL = 5;
-
-    private static boolean isTransferTick(net.minecraft.world.level.block.entity.BlockEntity be) {
-        var level = be.getLevel();
-        return level != null && Math.floorMod(level.getGameTime() + be.getBlockPos().asLong(), TRANSFER_INTERVAL) == 0;
-    }
-
-    public void serverTick() {
-        if (!isTransferTick(host.getBlockEntity())) return;
-        if (!host.isNetworkOnline()) return;
+    /**
+     * One round of stocking and auto return, called from the host's grid tick.
+     *
+     * @return URGENT when anything moved, SLOWER when attached but idle, IDLE when there is
+     *         nothing to work with (offline or no machine)
+     */
+    public TickRateModulation tick() {
+        if (!host.isNetworkOnline()) return TickRateModulation.IDLE;
 
         var link = host.getMachineLink();
-        if (link == null) return;
-        if (autoReturn) returnOutputs(link);
-        if (!link.hasInputs() && !link.hasFluids()) return;
+        if (link == null) return TickRateModulation.IDLE;
+        var moved = autoReturn && returnOutputs(link);
+        if (!link.hasInputs() && !link.hasFluids()) {
+            return moved ? TickRateModulation.URGENT : autoReturn ? TickRateModulation.SLOWER : TickRateModulation.IDLE;
+        }
 
         var logic = logic();
         var stocked = logic.getStorage();
@@ -115,13 +117,19 @@ public final class InterfaceBehavior {
                 // Return the remainder to the buffer rather than dropping it on the floor.
                 stocked.setStack(slot, new GenericStack(key, entry.amount() - inserted));
             }
-            if (inserted > 0) host.spendMachineEnergy(cost);
+            if (inserted > 0) {
+                host.spendMachineEnergy(cost);
+                moved = true;
+            }
         }
+        return moved ? TickRateModulation.URGENT : TickRateModulation.SLOWER;
     }
 
-    private void returnOutputs(OritechMachineLink link) {
+    /** @return whether anything was moved into the network */
+    private boolean returnOutputs(OritechMachineLink link) {
         var grid = node.getGrid();
-        if (grid == null) return;
+        if (grid == null) return false;
+        var moved = false;
         var storage = grid.getStorageService().getInventory();
         var energy = grid.getEnergyService();
         var inventory = link.inventory();
@@ -144,7 +152,10 @@ public final class InterfaceBehavior {
             if (stored < taken) {
                 inventory.set(slot, ItemResource.of(stack), stack.getCount() - (int) stored);
             }
-            if (stored > 0) host.spendMachineEnergy(AOConfig.rfPerTransfer());
+            if (stored > 0) {
+                host.spendMachineEnergy(AOConfig.rfPerTransfer());
+                moved = true;
+            }
         }
 
         fluidTanks:
@@ -179,8 +190,10 @@ public final class InterfaceBehavior {
                     transaction.commit();
                 }
                 host.spendMachineEnergy(AOConfig.rfPerTransfer());
+                moved = true;
             }
         }
+        return moved;
     }
 
     public void save(ValueOutput output) {

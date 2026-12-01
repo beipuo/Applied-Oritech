@@ -22,13 +22,16 @@ import net.minecraft.world.level.storage.ValueOutput;
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.IInWorldGridNodeHost;
+import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.IManagedGridNode;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.util.AECableType;
 import appeng.me.helpers.IGridConnectedBlockEntity;
 
 import com.java.beipuo.applied_oritech.block.core.MECoreBlock;
 import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
+import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
 import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
 
@@ -52,7 +55,10 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
         super(pos, state);
         MECoreTypes.retype(this, ownType);
         this.grid = new AOGridNodeHelper<>(this, new ItemStack(state.getBlock()),
-                EnumSet.of(GridFlags.REQUIRE_CHANNEL), this::onGridChanged).inWorld(true);
+                EnumSet.of(GridFlags.REQUIRE_CHANNEL), this::onGridChanged)
+                .inWorld(true)
+                .tickable(this::onGridTick)
+                .onReady(this::onNodeReady);
         grid.setExposedSides(exposedSides());
     }
 
@@ -66,8 +72,32 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
      */
     public abstract void openMEMenu(net.minecraft.world.entity.player.Player player);
 
-    /** Server-side tick, driven by {@link MECoreBlock#getTicker}. */
-    public void serverTick() {
+    /** Called after the main grid node is created. */
+    protected void onNodeReady() {
+    }
+
+    protected final void alertGridTicker() {
+        AOGridTicker.alert(getMainNode());
+    }
+
+    /** Refresh the visual state on the grid tick, outside block-state and node callbacks. */
+    protected TickRateModulation onGridTick(IGridNode node, int ticksSinceLastCall) {
+        updateOnlineState();
+        return TickRateModulation.IDLE;
+    }
+
+    @Override
+    public void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        alertGridTicker();
+    }
+
+    @Override
+    public void setControllerPos(BlockPos pos) {
+        super.setControllerPos(pos);
+        alertGridTicker();
+    }
+
+    private void updateOnlineState() {
         if (level == null || level.isClientSide() || isRemoved()) return;
         var node = getMainNode().getNode();
         // Same visual-status check as MEDockBlockEntity: power and channels, no boot flicker.
@@ -137,6 +167,7 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
         resetCaches();
         grid.setExposedSides(exposedSides());
         setChanged();
+        alertGridTicker();
     }
 
     // ---- AE2 node ---------------------------------------------------------------------------

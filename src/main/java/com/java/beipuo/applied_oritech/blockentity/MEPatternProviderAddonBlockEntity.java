@@ -12,7 +12,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import appeng.api.networking.IGridNode;
 import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.helpers.patternprovider.PatternProviderLogic;
@@ -99,6 +101,7 @@ public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
 
     @Override
     public void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        alertGridTicker();
         logic.onMainNodeStateChanged();
     }
 
@@ -111,12 +114,19 @@ public class MEPatternProviderAddonBlockEntity extends MEAddonBlockEntity
 
     @Override
     public boolean toggleAutoReturn() {
-        return behavior.toggleAutoReturn();
+        var enabled = behavior.toggleAutoReturn();
+        alertGridTicker();
+        return enabled;
     }
 
     @Override
-    protected void onServerTick() {
-        behavior.serverTick();
+    protected TickRateModulation onGridTick(IGridNode node, int ticksSinceLastCall) {
+        return behavior.tick();
+    }
+
+    @Override
+    protected void onNodeReady() {
+        behavior.ensurePatternsInitialised();
     }
 
     // ---- naming ----------------------------------------------------------------------------

@@ -16,7 +16,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import appeng.api.inventories.ISegmentedInventory;
 import appeng.api.inventories.InternalInventory;
+import appeng.api.networking.IGridNode;
 import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.util.AECableType;
 import appeng.helpers.InterfaceLogic;
@@ -82,6 +84,7 @@ public class MEInterfaceAddonBlockEntity extends MEAddonBlockEntity
 
     @Override
     public void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        alertGridTicker();
         if (getMainNode().hasGridBooted()) {
             logic.notifyNeighbors();
         }
@@ -102,8 +105,8 @@ public class MEInterfaceAddonBlockEntity extends MEAddonBlockEntity
     // ---- stocking the machine --------------------------------------------------------------
 
     @Override
-    protected void onServerTick() {
-        behavior.serverTick();
+    protected TickRateModulation onGridTick(IGridNode node, int ticksSinceLastCall) {
+        return behavior.tick();
     }
 
     @Override

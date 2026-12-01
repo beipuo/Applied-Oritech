@@ -54,6 +54,23 @@ public final class AOGridNodeHelper<H extends BlockEntity & IGridConnectedBlockE
         return node;
     }
 
+    private Runnable onReady = () -> {};
+
+    /**
+     * Installs the node's composite grid ticker. Must run before any AE2 logic object is created on
+     * this node, so the logic's own ticker is absorbed instead of overwriting ours.
+     */
+    public AOGridNodeHelper<H> tickable(AOGridTicker.Work work) {
+        ((AOTickableNode) (Object) node).appliedOritech$installTicker(new AOGridTicker(work));
+        return this;
+    }
+
+    /** Runs once the node has been created on the first tick (AE2's {@code onReady}). */
+    public AOGridNodeHelper<H> onReady(Runnable onReady) {
+        this.onReady = onReady;
+        return this;
+    }
+
     /** Makes the node an in-world node so adjacent cables can connect. Opt-in; default is off. */
     public AOGridNodeHelper<H> inWorld(boolean inWorld) {
         node.setInWorldNode(inWorld);
@@ -66,7 +83,10 @@ public final class AOGridNodeHelper<H extends BlockEntity & IGridConnectedBlockE
 
     /** Call from {@code clearRemoved}. AE2 requires create() in a ticking chunk, never during load. */
     public void onClearRemoved() {
-        GridHelper.onFirstTick(host, be -> node.create(be.getLevel(), be.getBlockPos()));
+        GridHelper.onFirstTick(host, be -> {
+            node.create(be.getLevel(), be.getBlockPos());
+            onReady.run();
+        });
     }
 
     /** Call from {@code setRemoved} and {@code onChunkUnloaded}. */
