@@ -51,12 +51,11 @@ public final class OritechOutputTransfer {
             if (accepted <= 0) continue;
             if (!hasEnergy.getAsBoolean()) return false;
             var request = dev.architectury.fluid.FluidStack.create(stack.getFluid(), accepted);
-            var taken = fluids.extract(request, false);
-            if (taken <= 0) continue;
-            var stored = target.insert(key, taken, Actionable.MODULATE);
-            if (stored < taken) {
-                fluids.insert(dev.architectury.fluid.FluidStack.create(stack.getFluid(), taken - stored), false);
-            }
+            var extractable = fluids.extract(request, true);
+            if (extractable <= 0) continue;
+            var stored = target.insert(key, extractable, Actionable.MODULATE);
+            if (stored <= 0) continue;
+            fluids.extract(dev.architectury.fluid.FluidStack.create(stack.getFluid(), stored), false);
             fluids.update();
             if (stored > 0) spendEnergy.run();
         }
