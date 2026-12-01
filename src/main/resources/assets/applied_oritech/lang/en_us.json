@@ -24,7 +24,7 @@
   "block.applied_oritech.me_interface_core": "ME Interface Core",
   "block.applied_oritech.me_extended_pattern_core": "ME Extended Pattern Core",
   "block.applied_oritech.me_extended_interface_core": "ME Extended Interface Core",
-  "tooltip.applied_oritech.me_core": "Works as a machine core (same quality as an Elite Machine Core). Exposed faces connect to ME cables; right-click to open its menu.",
+  "tooltip.applied_oritech.me_core": "Works as a machine core that can connect to AE.",
   "tooltip.applied_oritech.me_dock": "Connects this machine's ME addon modules to an ME network.",
   "tooltip.applied_oritech.me_pattern_provider_addon": "An Oritech machine addon version of the ME Pattern Provider.",
   "tooltip.applied_oritech.me_interface_addon": "An Oritech machine addon version of the ME Interface.",
