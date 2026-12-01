@@ -64,7 +64,16 @@ public final class InterfaceBehavior {
         return host.getBlockEntity().getBlockState().getBlock().getName();
     }
 
+    /** Item/fluid moving runs every {@value #TRANSFER_INTERVAL} ticks, staggered by position. */
+    private static final int TRANSFER_INTERVAL = 5;
+
+    private static boolean isTransferTick(net.minecraft.world.level.block.entity.BlockEntity be) {
+        var level = be.getLevel();
+        return level != null && Math.floorMod(level.getGameTime() + be.getBlockPos().asLong(), TRANSFER_INTERVAL) == 0;
+    }
+
     public void serverTick() {
+        if (!isTransferTick(host.getBlockEntity())) return;
         if (!host.isNetworkOnline()) return;
 
         var link = host.getMachineLink();

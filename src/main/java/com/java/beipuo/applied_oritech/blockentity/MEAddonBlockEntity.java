@@ -54,9 +54,28 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
 
     // ---- dock link -------------------------------------------------------------------------
 
+    private long cachedDockTick = Long.MIN_VALUE;
+    @Nullable
+    private MEDockBlockEntity cachedDock;
+
+    /** Cached for the current game tick; the lookup scans neighbours and the machine's addons. */
     @Nullable
     public MEDockBlockEntity getDock() {
         if (level == null || isRemoved()) return null;
+        var now = level.getGameTime();
+        if (cachedDockTick == now && (cachedDock == null || !cachedDock.isRemoved())) return cachedDock;
+        cachedDock = findDock();
+        cachedDockTick = now;
+        return cachedDock;
+    }
+
+    private void invalidateDockCache() {
+        cachedDockTick = Long.MIN_VALUE;
+        cachedDock = null;
+    }
+
+    @Nullable
+    private MEDockBlockEntity findDock() {
         var directMachine = super.getMachine();
         MEDockBlockEntity adjacent = null;
         for (var direction : Direction.values()) {
@@ -177,6 +196,7 @@ public abstract class MEAddonBlockEntity extends AOGridAddonBlockEntity implemen
     @Override
     public void setControllerPos(BlockPos pos) {
         super.setControllerPos(pos);
+        invalidateDockCache();
         if (level != null && !level.isClientSide()) {
             syncDockConnection();
         }

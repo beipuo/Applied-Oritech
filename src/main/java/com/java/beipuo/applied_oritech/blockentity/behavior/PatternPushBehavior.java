@@ -74,13 +74,22 @@ public final class PatternPushBehavior {
         }
     }
 
+    /** Item/fluid moving runs every {@value #TRANSFER_INTERVAL} ticks, staggered by position. */
+    private static final int TRANSFER_INTERVAL = 5;
+
+    private static boolean isTransferTick(net.minecraft.world.level.block.entity.BlockEntity be) {
+        var level = be.getLevel();
+        return level != null && Math.floorMod(level.getGameTime() + be.getBlockPos().asLong(), TRANSFER_INTERVAL) == 0;
+    }
+
     public void serverTick() {
         if (!patternsInitialised) {
             patternsInitialised = true;
             // AE2's own block does this in onReady(); we have no such hook.
             logic().updatePatterns();
         }
-        if (!autoReturn || !host.isNetworkOnline()) return;
+        if (!autoReturn || !isTransferTick(host.getBlockEntity())) return;
+        if (!host.isNetworkOnline()) return;
         var link = host.getMachineLink();
         if (link != null) returnOutputs(link);
     }
