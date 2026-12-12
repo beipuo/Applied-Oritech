@@ -14,7 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -37,6 +36,7 @@ import com.java.beipuo.applied_oritech.block.core.MECoreBlock;
 import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
+import com.java.beipuo.applied_oritech.machine.MachineEnergyCost;
 import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
 
@@ -252,22 +252,12 @@ public abstract class MECoreBlockEntity extends MachineCoreEntity
 
     @Override
     public boolean spendMachineEnergy(long cost) {
-        if (cost <= 0) return true;
-        var machine = machine();
-        if (machine == null) return false;
-        var storage = machine.getStorageForAddon();
-        if (storage == null || storage.energy < cost) return false;
-        storage.set(storage.energy - cost);
-        if (machine instanceof BlockEntity entity) entity.setChanged();
-        return true;
+        return cost <= 0 || MachineEnergyCost.pay(machine(), cost);
     }
 
     @Override
     public boolean hasMachineEnergy(long cost) {
-        var machine = machine();
-        if (machine == null) return false;
-        var storage = machine.getStorageForAddon();
-        return cost <= 0 || storage != null && storage.energy >= cost;
+        return MachineEnergyCost.canPay(machine(), cost);
     }
 
     @Override
