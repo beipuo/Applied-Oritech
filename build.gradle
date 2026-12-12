@@ -151,6 +151,11 @@ dependencies {
     // CurseMaven ships no POM, so ExtendedAE's own Glodium dependency has to be named.
     localRuntime "io.github.glodblock:Glodium:${glodium_version}"
 
+    // ---- Optional integration: Applied Flux -------------------------------------
+    // Referenced by id only (compat/appflux), so it is not needed to compile; localRuntime
+    // runs it in the dev client to test the Induction Card. Its Glodium dependency is above.
+    localRuntime "curse.maven:applied-flux-965012:${appflux_file_id}"
+
 }
 
 
