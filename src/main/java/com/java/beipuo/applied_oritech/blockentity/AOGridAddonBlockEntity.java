@@ -4,7 +4,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -23,6 +22,7 @@ import rearth.oritech.util.MachineAddonController;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridNodeHelper;
 import com.java.beipuo.applied_oritech.blockentity.grid.AOGridTicker;
 import com.java.beipuo.applied_oritech.machine.AddonConsumption;
+import com.java.beipuo.applied_oritech.machine.MachineEnergyCost;
 import com.java.beipuo.applied_oritech.machine.MachinePushSource;
 import com.java.beipuo.applied_oritech.machine.OritechMachineLink;
 
@@ -184,19 +184,7 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
      * @return true when the full cost was paid; false leaves the buffer untouched.
      */
     public boolean spendMachineEnergy(long cost) {
-        if (cost <= 0) return true;
-
-        var machine = getMachine();
-        if (machine == null) return false;
-
-        var storage = machine.getStorageForAddon();
-        if (storage == null || storage.energy < cost) return false;
-
-        storage.set(storage.energy - cost);
-        if (machine instanceof BlockEntity entity) {
-            entity.setChanged();
-        }
-        return true;
+        return cost <= 0 || MachineEnergyCost.pay(getMachine(), cost);
     }
 
     @Override
@@ -213,10 +201,7 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
 
     @Override
     public boolean hasMachineEnergy(long cost) {
-        var machine = getMachine();
-        if (machine == null) return false;
-        var storage = machine.getStorageForAddon();
-        return cost <= 0 || storage != null && storage.energy >= cost;
+        return MachineEnergyCost.canPay(getMachine(), cost);
     }
 
     @Override
