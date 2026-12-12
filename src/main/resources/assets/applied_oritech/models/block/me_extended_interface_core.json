@@ -1,4 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": { "all": "applied_oritech:block/me_extended_interface_core", "particle": "applied_oritech:block/me_extended_interface_core" }
+  "parent": "applied_oritech:block/me_interface_core",
+  "textures": {
+    "particle": "applied_oritech:block/me_extended_interface_core",
+    "panel": "applied_oritech:block/me_extended_interface_core",
+    "trim": "applied_oritech:block/me_extended_interface_core_trim"
+  }
 }
