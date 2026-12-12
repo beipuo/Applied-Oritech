@@ -88,6 +88,15 @@ public abstract class AOGridAddonBlockEntity extends AddonBlockEntity
         return AECableType.SMART;
     }
 
+    /**
+     * AE2's default {@code getGridNode(Direction)}, for subclasses that override it: Java only
+     * allows the {@code Interface.super} call from the class that names the interface.
+     */
+    @Nullable
+    protected final IGridNode defaultGridNode(Direction dir) {
+        return IGridConnectedBlockEntity.super.getGridNode(dir);
+    }
+
     // ---- node lifecycle --------------------------------------------------------------------
 
     @Override

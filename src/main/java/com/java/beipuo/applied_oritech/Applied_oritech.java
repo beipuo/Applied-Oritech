@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -13,6 +14,7 @@ import appeng.api.upgrades.Upgrades;
 import appeng.core.definitions.AEItems;
 
 import com.java.beipuo.applied_oritech.block.core.MECoreTypes;
+import com.java.beipuo.applied_oritech.compat.appflux.AppFluxCompat;
 
 /**
  * Applied Oritech — connects Oritech machines to Applied Energistics 2 ME networks.
@@ -51,6 +53,10 @@ public class Applied_oritech {
                     Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_UPGRADE.get(), 1);
                     Upgrades.add(AEItems.CRAFTING_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
                     Upgrades.add(AEItems.FUZZY_CARD, AOContent.ME_INTERFACE_CORE.get(), 1);
+                    // Optional: lets Applied Flux's Induction Card into our upgrades.
+                    if (ModList.get().isLoaded(AppFluxCompat.MODID)) {
+                        AppFluxCompat.registerUpgrades();
+                    }
                 });
     }
 }

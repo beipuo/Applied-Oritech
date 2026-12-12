@@ -12,6 +12,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridMultiblock;
@@ -19,6 +21,7 @@ import appeng.api.networking.IGridNode;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.ticking.TickRateModulation;
 
+import rearth.oritech.block.blocks.addons.MachineAddonBlock;
 import rearth.oritech.util.MachineAddonController;
 
 import com.java.beipuo.applied_oritech.AOConfig;
@@ -161,5 +164,67 @@ public class MEDockBlockEntity extends AOGridAddonBlockEntity implements IGridMu
     public boolean isOnline() {
         var node = getMainNode().getNode();
         return node != null && node.isActive();
+    }
+
+    // ---- energy pass-through ---------------------------------------------------------------
+
+    /**
+     * The energy storage of the machine this dock is attached to, or null when unattached.
+     *
+     * <p>Upgrades sit on the dock (it is an extender), so the dock is often the only block they
+     * touch. Exposing the machine's energy here lets anything adjacent to the dock — notably
+     * Applied Flux's Induction Card in a pattern provider or interface upgrade — power the machine,
+     * the same way Oritech's own machine cores delegate energy to their controller.
+     */
+    @Nullable
+    public EnergyHandler getMachineEnergy() {
+        var machine = getMachine();
+        if (machine == null || level == null) return null;
+        var controllerPos = machine.getPosForAddon();
+        if (!level.hasChunkAt(controllerPos)) return null;
+        return level.getCapability(Capabilities.Energy.BLOCK, controllerPos, null);
+    }
+
+    /**
+     * Hides the node from faces occupied by our own upgrades.
+     *
+     * <p>Upgrades join the dock through a direct connection ({@code syncDockConnection}) and its
+     * multiblock group, never through the shared face, so hiding the node there changes nothing for
+     * AE2. It does matter to neighbours that ask whether the dock is on their grid before talking
+     * to it: Applied Flux skips any block on its own grid when distributing energy, to avoid
+     * loops, which would otherwise make the energy pass-through unreachable from an upgrade.
+     */
+    @Override
+    @Nullable
+    public IGridNode getGridNode(Direction dir) {
+        if (level != null) {
+            var neighbourPos = worldPosition.relative(dir);
+            if (level.hasChunkAt(neighbourPos)
+                    && level.getBlockEntity(neighbourPos) instanceof MEAddonBlockEntity upgrade
+                    && upgrade.getDock() == this) {
+                return null;
+            }
+        }
+        return defaultGridNode(dir);
+    }
+
+    /** The cached energy capability points at the machine, so refresh it when that changes. */
+    @Override
+    public void setControllerPos(BlockPos pos) {
+        super.setControllerPos(pos);
+        invalidateCapabilities();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void setBlockState(BlockState state) {
+        var wasUsed = addonUsed(getBlockState());
+        super.setBlockState(state);
+        if (wasUsed != addonUsed(state)) invalidateCapabilities();
+    }
+
+    private static boolean addonUsed(BlockState state) {
+        return state.hasProperty(MachineAddonBlock.ADDON_USED)
+                && state.getValue(MachineAddonBlock.ADDON_USED);
     }
 }

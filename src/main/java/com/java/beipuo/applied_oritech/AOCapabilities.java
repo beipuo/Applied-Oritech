@@ -36,7 +36,7 @@ import com.java.beipuo.applied_oritech.machine.OritechPatternInputStorage;
 /**
  * Capability wiring. This is where the bridge is actually made.
  *
- * <p>Two registrations:
+ * <p>Two main registrations (the dock also passes its machine's energy through):
  *
  * <ol>
  * <li>The dock advertises {@code IN_WORLD_GRID_NODE_HOST}, which is what lets ME cables see and
@@ -61,6 +61,12 @@ public final class AOCapabilities {
                 AECapabilities.IN_WORLD_GRID_NODE_HOST,
                 AOContent.ME_DOCK_ENTITY.get(),
                 (dock, context) -> dock);
+        // Upgrades sit on the dock, so it passes energy through to its machine (see
+        // MEDockBlockEntity#getMachineEnergy).
+        event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                AOContent.ME_DOCK_ENTITY.get(),
+                (dock, side) -> dock.getMachineEnergy());
 
         // ME machine cores replace Oritech's MACHINE_CORE type with our own, so Oritech's own
         // item/fluid/energy delegation no longer covers them and has to be re-registered here.
