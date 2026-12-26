@@ -1,9 +1,7 @@
 {
   "parent": "applied_oritech:block/me_interface_addon",
   "textures": {
-    "particle": "applied_oritech:block/me_extended_interface_core",
-    "panel": "applied_oritech:block/me_extended_interface_core",
-    "trim": "applied_oritech:block/me_extended_interface_trim",
-    "back": "applied_oritech:block/me_chassis_back"
+    "particle": "applied_oritech:block/me_extended_interface_trim",
+    "trim": "applied_oritech:block/me_extended_interface_trim"
   }
 }

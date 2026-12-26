@@ -1,9 +1,7 @@
 {
   "parent": "applied_oritech:block/me_pattern_provider_addon",
   "textures": {
-    "particle": "applied_oritech:block/me_extended_pattern_core",
-    "panel": "applied_oritech:block/me_extended_pattern_core",
-    "trim": "applied_oritech:block/me_extended_pattern_trim",
-    "back": "applied_oritech:block/me_chassis_back"
+    "particle": "applied_oritech:block/me_extended_pattern_trim",
+    "trim": "applied_oritech:block/me_extended_pattern_trim"
   }
 }
